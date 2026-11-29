@@ -2,7 +2,7 @@
 const express = require('express');
 const { exigerAgent } = require('../middlewares/back-office');
 const controller = require('../controllers/back-office');
-
+const formations = require('../controllers/back-office-formations');
 const LIBELLES = { EN_ATTENTE: 'En attente', ACCEPTEE: 'Acceptée', REFUSEE: 'Refusée' };
 const FORMAT_DATE = new Intl.DateTimeFormat('fr-FR', {
   dateStyle: 'short',
@@ -31,7 +31,8 @@ router.get('/demandes/:id', controller.detailDemande);            // US06
 router.get('/demandes/:id/cv', controller.telechargerCv);         // US06
 router.post('/demandes/:id/accepter', controller.accepter);       // US38
 router.post('/demandes/:id/refuser', controller.refuser);         // US38
-
+router.get('/formations', formations.listerFormations);           // US39 + US40
+router.get('/formations/:id', formations.detailFormation);        // US39
 // Les erreurs du back-office s'affichent dans une page, pas en JSON.
 // eslint-disable-next-line no-unused-vars
 router.use((err, req, res, next) => {

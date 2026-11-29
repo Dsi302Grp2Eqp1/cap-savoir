@@ -1,0 +1,60 @@
+<%- include('partials/haut', { titre: formation.titre }) %>
+<p><a href="/backoffice/formations">← Retour aux formations</a></p>
+<h1><%= formation.titre %></h1>
+<p>
+  <span class="badge <%= formation.statut === 'SOUMISE' ? 'EN_ATTENTE' : (formation.statut === 'PUBLIEE' ? 'ACCEPTEE' : '') %>">
+    <%= libellesFormation[formation.statut] || formation.statut %>
+  </span>
+</p>
+
+<section class="carte">
+  <dl>
+    <dt>Formateur</dt>
+    <dd><%= formation.formateur ? (formation.formateur.prenom || '') + ' ' + (formation.formateur.nom || '') : '' %></dd>
+    <dt>Description</dt>
+    <dd><%= formation.description %></dd>
+    <dt>Catégories</dt>
+    <dd><%= (formation.categories || []).join(', ') %></dd>
+    <dt>Prix</dt>
+    <dd><%= formation.prix %></dd>
+  </dl>
+</section>
+
+<section class="carte">
+  <h2>Chapitres</h2>
+  <% const chapitres = formation.chapitres || []; %>
+  <% if (!chapitres.length) { %>
+    <p class="muted">Aucun chapitre.</p>
+  <% } else { %>
+    <% for (const c of chapitres) { %>
+      <h3><%= c.ordre %>. <%= c.titre %></h3>
+      <p class="muted"><%= c.description %></p>
+      <ul>
+        <% for (const r of (c.ressources || [])) { %>
+          <li><%= r.titre %> (<%= r.type %>)</li>
+        <% } %>
+      </ul>
+    <% } %>
+  <% } %>
+</section>
+
+<section class="carte">
+  <h2>Demande de validation</h2>
+  <% if (!demande) { %>
+    <p class="muted">Aucune demande.</p>
+  <% } else { %>
+    <dl>
+      <dt>Statut</dt>
+      <dd><span class="badge <%= demande.statut %>"><%= libelles[demande.statut] || demande.statut %></span></dd>
+      <dt>Soumise le</dt>
+      <dd><%= formaterDate(demande.dateSoumission) %></dd>
+      <% if (demande.dateDecision) { %>
+        <dt>Décision le</dt>
+        <dd><%= formaterDate(demande.dateDecision) %></dd>
+        <dt>Commentaire</dt>
+        <dd><%= demande.commentaire || '' %></dd>
+      <% } %>
+    </dl>
+  <% } %>
+</section>
+<%- include('partials/bas') %>
