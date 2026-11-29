@@ -32,6 +32,7 @@
     .EN_ATTENTE { background: #fef3c7; color: var(--attente); }
     .ACCEPTEE { background: #dcfce7; color: #067647; }
     .REFUSEE { background: #fee2e2; color: #b42318; }
+    .change { background: #fef3c7; font-weight: 600; }
     label { display: block; font-weight: 600; margin: 14px 0 6px; }
     input, textarea { width: 100%; padding: 10px; border: 1px solid var(--bordure); border-radius: 8px; font: inherit; }
     button { padding: 10px 16px; border: 0; border-radius: 8px; font: inherit; font-weight: 600; cursor: pointer; background: var(--principale); color: #fff; }
@@ -57,6 +58,7 @@
         <a href="/backoffice/demandes">Demandes formateur</a>
         <a href="/backoffice/formations">Formations</a>
         <a href="/backoffice/modifications">Modifications</a>
+        <a href="/backoffice/historique">Historique</a>
         <span class="muted"><%= agent.prenom %> <%= agent.nom %></span>
         <form method="post" action="/backoffice/deconnexion"><button class="lien" type="submit">Se déconnecter</button></form>
       </nav>
