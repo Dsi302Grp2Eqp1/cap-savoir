@@ -7,6 +7,13 @@
   </span>
 </p>
 
+<% if (message) { %>
+  <div class="notice succes"><%= message %></div>
+<% } %>
+<% if (erreur) { %>
+  <div class="notice erreur"><%= erreur %></div>
+<% } %>
+
 <section class="carte">
   <dl>
     <dt>Formateur</dt>
@@ -57,4 +64,22 @@
     </dl>
   <% } %>
 </section>
+
+<% if (formation.statut === 'SOUMISE') { %>
+<section class="carte">
+  <h2>Décision</h2>
+  <div class="actions">
+    <form method="post" action="/backoffice/formations/<%= formation._id %>/accepter">
+      <label for="commentaire-accepter">Commentaire (facultatif)</label>
+      <textarea id="commentaire-accepter" name="commentaire" rows="3" maxlength="2000"></textarea>
+      <p><button type="submit">Accepter et publier</button></p>
+    </form>
+    <form method="post" action="/backoffice/formations/<%= formation._id %>/refuser">
+      <label for="commentaire-refuser">Motif du refus (obligatoire)</label>
+      <textarea id="commentaire-refuser" name="commentaire" rows="3" maxlength="2000" required></textarea>
+      <p><button type="submit" class="danger">Refuser</button></p>
+    </form>
+  </div>
+</section>
+<% } %>
 <%- include('partials/bas') %>

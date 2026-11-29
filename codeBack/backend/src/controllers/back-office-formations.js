@@ -1,4 +1,4 @@
-// Back-office agent : consultation et recherche des formations (US39, US40).
+// Back-office agent : formations (US39, US40, US12).
 const validation = require('../services/validation');
 
 const STATUTS_FORMATION = ['BROUILLON', 'SOUMISE', 'PUBLIEE', 'ARCHIVEE'];
@@ -28,14 +28,52 @@ async function listerFormations(req, res) {
   });
 }
 
-// US39 : détail d'une formation (chapitres, ressources) avant décision.
-async function detailFormation(req, res) {
+// Affiche la page de détail (avec un message de succès ou d'erreur éventuel).
+async function afficherDetail(req, res, erreur, message, codeHttp) {
   const resultat = await validation.detail(req.params.id);
-  res.render('back-office/formation', {
+  res.status(codeHttp || 200).render('back-office/formation', {
     formation: resultat.formation,
     demande: resultat.demande,
     libellesFormation: LIBELLES_FORMATION,
+    erreur: erreur || null,
+    message: message || null,
   });
 }
 
-module.exports = { listerFormations, detailFormation };
+// US39 : détail d'une formation avant décision.
+async function detailFormation(req, res) {
+  let message = null;
+  if (req.query.ok === 'acceptee') {
+    message = 'Formation acceptée et publiée.';
+  }
+  if (req.query.ok === 'refusee') {
+    message = 'Formation refusée : elle repasse en brouillon.';
+  }
+  await afficherDetail(req, res, null, message, 200);
+}
+
+// US12 : traite la décision. Erreur 400 ou 409 : on réaffiche la page avec le message.
+async function decider(req, res, decision, resultat) {
+  try {
+    await validation.traiter(req.params.id, req.utilisateur, {
+      decision: decision,
+      commentaire: req.body ? req.body.commentaire : '',
+    });
+    res.redirect('/backoffice/formations/' + req.params.id + '?ok=' + resultat);
+  } catch (err) {
+    if (err.statut !== 400 && err.statut !== 404 && err.statut !== 409) {
+      throw err;
+    }
+    await afficherDetail(req, res, err.message, null, err.statut);
+  }
+}
+
+function accepter(req, res) {
+  return decider(req, res, 'accepter', 'acceptee');
+}
+
+function refuser(req, res) {
+  return decider(req, res, 'refuser', 'refusee');
+}
+
+module.exports = { listerFormations, detailFormation, accepter, refuser };

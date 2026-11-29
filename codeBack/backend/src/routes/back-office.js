@@ -35,6 +35,8 @@ router.get('/formations', formations.listerFormations);           // US39 + US40
 router.get('/formations/:id', formations.detailFormation);        // US39
 // Les erreurs du back-office s'affichent dans une page, pas en JSON.
 // eslint-disable-next-line no-unused-vars
+router.post('/formations/:id/accepter', formations.accepter);     // US12
+router.post('/formations/:id/refuser', formations.refuser);       // US12
 router.use((err, req, res, next) => {
   const statut = err.statut || (err.name === 'CastError' ? 404 : 500);
   if (statut === 500) console.error(err);
