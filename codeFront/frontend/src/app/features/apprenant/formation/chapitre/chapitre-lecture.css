@@ -1,0 +1,131 @@
+:host {
+  display: block;
+  padding: 36px 24px 70px;
+  max-width: 1280px;
+  margin: auto;
+}
+header {
+  margin: 24px 0;
+}
+h2 {
+  font-size: 28px;
+  margin: 10px 0;
+}
+h3 {
+  font-size: 17px;
+  margin-top: 0;
+}
+header p,
+small {
+  color: var(--couleur-secondaire);
+  line-height: 1.6;
+}
+.eyebrow {
+  text-transform: uppercase;
+  color: var(--couleur-principale);
+  font-size: 11px;
+  letter-spacing: 1.4px;
+  font-weight: 750;
+}
+a {
+  color: var(--couleur-principale);
+  font-weight: 650;
+}
+.retour {
+  font-size: 13px;
+}
+.parcours {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  align-items: start;
+  gap: 24px;
+}
+.panel {
+  border: 1px solid var(--couleur-bordure);
+  border-radius: 12px;
+  padding: 24px;
+  background: var(--couleur-surface);
+}
+.ressources button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--couleur-texte);
+  padding: 12px;
+  cursor: pointer;
+  margin-top: 8px;
+  font: inherit;
+}
+.ressources button span,
+.ressources button small {
+  display: block;
+}
+.ressources button small {
+  font-size: 10px;
+  margin-top: 6px;
+}
+.ressources button.active {
+  background: var(--couleur-lavande);
+  color: var(--couleur-principale);
+  border-color: var(--couleur-principale);
+}
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--couleur-principale);
+  outline-offset: 3px;
+}
+.fin {
+  margin-top: 24px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+.fin > button {
+  background: var(--couleur-principale);
+  color: white;
+  border: 0;
+  border-radius: 8px;
+  padding: 12px 16px;
+  cursor: pointer;
+  font: inherit;
+}
+button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.navigation {
+  display: flex;
+  gap: 20px;
+  margin-left: auto;
+  flex-wrap: wrap;
+}
+.erreur {
+  color: var(--couleur-erreur);
+}
+.notice {
+  padding: 16px;
+  border: 1px solid var(--couleur-bordure);
+  border-radius: 8px;
+  background: var(--couleur-surface);
+}
+.succes {
+  color: var(--couleur-succes);
+}
+@media (max-width: 780px) {
+  :host {
+    padding: 24px 16px;
+  }
+  .parcours {
+    grid-template-columns: 1fr;
+  }
+  .panel {
+    padding: 18px;
+  }
+  .navigation {
+    margin-left: 0;
+  }
+}

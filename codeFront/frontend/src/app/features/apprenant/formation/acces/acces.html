@@ -16,6 +16,7 @@
       @for (chapitre of c.chapitres; track chapitre._id) {
         <div class="chapitre">
           <h3>{{ chapitre.ordre }}. {{ chapitre.titre }}</h3>
+          <a class="lien" [routerLink]="['/apprenant/formation', formationId, 'chapitre', chapitre._id]">Consulter les ressources du chapitre</a>
           @if (chapitre.description) {
             <p class="muted">{{ chapitre.description }}</p>
           }
