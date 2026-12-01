@@ -1,5 +1,5 @@
 const { isObjectIdOrHexString } = require('mongoose');
-const { Formation, Inscription, Quiz } = require('../models');
+const repository = require('../repositories/ressources-apprenant');
 const fichiers = require('./fichiers');
 const ErreurApi = require('../utils/erreur-api');
 
@@ -11,21 +11,13 @@ function verifierIdentifiants(...ids) {
   }
 }
 
-function filtreAcces(utilisateur, formationId) {
-  return {
-    apprenantId: utilisateur._id, formationId, statut: 'ACTIVE',
-    paiements: { $elemMatch: { statut: 'CONFIRME' } },
-  };
-}
-
 async function obtenirChapitre(utilisateur, formationId, chapitreId) {
   verifierIdentifiants(formationId, chapitreId);
-  const filtre = filtreAcces(utilisateur, formationId);
-  const inscription = await Inscription.findOne(filtre).lean();
+  const inscription = await repository.trouverInscriptionPayee(utilisateur._id, formationId);
   if (!inscription) {
     throw new ErreurApi(403, 'Accès refusé : inscription active et paiement confirmé requis.');
   }
-  const formation = await Formation.findById(formationId).lean();
+  const formation = await repository.trouverFormation(formationId);
   if (!formation) {
     throw new ErreurApi(404, 'Formation introuvable.');
   }
@@ -36,33 +28,16 @@ async function obtenirChapitre(utilisateur, formationId, chapitreId) {
   if (!chapitre) {
     throw new ErreurApi(404, 'Chapitre introuvable.');
   }
-  return { formation, chapitre, inscription, filtre };
+  return { formation, chapitre, inscription };
 }
 
 async function enregistrerProgression(contexte, chapitreId, terminer) {
   const maintenant = new Date();
-  const filtre = { ...contexte.filtre, _id: contexte.inscription._id };
-  // La condition est évaluée atomiquement par MongoDB : deux onglets ne
-  // peuvent pas ajouter deux fois le même chapitre dans cette inscription.
-  // $ne = différent de ; $push = ajouter un élément dans un tableau.
-  await Inscription.updateOne(
-    { ...filtre, 'chapitresConsultes.chapitreId': { $ne: chapitreId } },
-    { $push: { chapitresConsultes: { chapitreId, dateDerniereConsultation: maintenant, dateTerminaison: null } } },
-  );
+  await repository.ajouterSuiviSiAbsent(contexte.inscription, chapitreId, maintenant);
   if (terminer) {
-    // Conserver la date de première terminaison lors d'un second clic/rejeu.
-    // $elemMatch cherche la même entrée ; $ désigne le chapitre trouvé.
-    await Inscription.updateOne(
-      { ...filtre, chapitresConsultes: { $elemMatch: { chapitreId, dateTerminaison: null } } },
-      { $set: { 'chapitresConsultes.$.dateTerminaison': maintenant } },
-    );
+    await repository.marquerTermineSiNecessaire(contexte.inscription, chapitreId, maintenant);
   }
-  // $max garde la date la plus récente, même si deux requêtes se croisent.
-  const inscription = await Inscription.findOneAndUpdate(
-    { ...filtre, 'chapitresConsultes.chapitreId': chapitreId },
-    { $max: { 'chapitresConsultes.$.dateDerniereConsultation': maintenant } },
-    { new: true },
-  ).lean();
+  const inscription = await repository.actualiserConsultation(contexte.inscription, chapitreId, maintenant);
   if (!inscription) {
     throw new ErreurApi(403, 'Votre inscription ne permet plus cet accès.');
   }
@@ -79,7 +54,7 @@ async function consulter(utilisateur, formationId, chapitreId) {
   const progression = await enregistrerProgression(contexte, chapitreId, false);
   const chapitres = contexte.formation.chapitres.slice().sort((a, b) => a.ordre - b.ordre);
   const index = chapitres.findIndex(c => String(c._id) === chapitreId);
-  const quiz = await Quiz.findOne({ formationId, chapitreId }).select('_id').lean();
+  const quiz = await repository.trouverQuiz(formationId, chapitreId);
   const ressources = [];
   const ressourcesTriees = contexte.chapitre.ressources.slice().sort((a, b) => a.ordre - b.ordre);
   for (const ressource of ressourcesTriees) {

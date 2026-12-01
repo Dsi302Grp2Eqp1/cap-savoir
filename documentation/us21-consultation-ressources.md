@@ -15,7 +15,8 @@ L'aperçu Office utilise `fflate` uniquement dans le navigateur et le parseur XM
 1. `src/routes/contenu.js` : les adresses HTTP. Le `router.use(authentifier, exigerRole('APPRENANT'))` placé au début s'applique à toutes les routes suivantes.
 2. `src/controllers/ressources-apprenant.js` : chaque fonction lit les identifiants de la requête, appelle le service et envoie le résultat.
 3. `src/services/ressources-apprenant.js` : les règles métier. `obtenirChapitre` vérifie l'inscription payée, la formation et le chapitre. `consulter` enregistre la date puis prépare la réponse. `terminer` enregistre la terminaison. `obtenirFichier` retrouve uniquement une ressource du chapitre autorisé.
-4. `src/models/Inscription.js` : schéma déjà présent dans le projet. Le tableau `chapitresConsultes` contient `chapitreId`, `dateDerniereConsultation` et `dateTerminaison`. Aucune nouvelle collection ni migration n'est nécessaire.
+4. `src/repositories/ressources-apprenant.js` : toutes les requêtes MongoDB. Le service appelle des fonctions comme `trouverInscriptionPayee` ou `actualiserConsultation`, sans écrire de requête lui-même.
+5. `src/models/Inscription.js` : schéma déjà présent dans le projet. Le tableau `chapitresConsultes` contient `chapitreId`, `dateDerniereConsultation` et `dateTerminaison`. Aucune nouvelle collection ni migration n'est nécessaire.
 
 Routes ajoutées sous `/api/contenu` :
 
@@ -27,7 +28,7 @@ Le compte doit avoir le rôle apprenant, une inscription `ACTIVE` et un paiement
 
 ## Comprendre les mises à jour MongoDB
 
-Les dates viennent du serveur. Les trois petites mises à jour dans `enregistrerProgression` évitent les doublons si deux onglets sont ouverts :
+Les dates viennent du serveur. Le service `enregistrerProgression` appelle trois fonctions du repository, qui évitent les doublons si deux onglets sont ouverts :
 
 1. `$ne` signifie « différent de ». Avec `$push`, le suivi est ajouté seulement si ce chapitre est absent du tableau.
 2. `$elemMatch` cherche une entrée précise du tableau. Avec `$set`, la première date de terminaison est enregistrée uniquement si elle était encore vide. Le `$` dans le chemin désigne cette entrée.
