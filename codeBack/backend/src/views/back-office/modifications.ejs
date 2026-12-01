@@ -1,0 +1,30 @@
+<%- include('partials/haut', { titre: 'Modifications' }) %>
+<h1>Modifications de formations publiées</h1>
+<p class="muted">Modifications proposées par les formateurs, en attente de validation.</p>
+
+<% if (message) { %>
+  <div class="notice succes"><%= message %></div>
+<% } %>
+
+<section class="carte">
+  <% if (!modifications.length) { %>
+    <p class="muted">Aucune modification en attente.</p>
+  <% } else { %>
+    <table>
+      <thead>
+        <tr><th>Formation actuelle</th><th>Titre proposé</th><th>Soumise le</th><th></th></tr>
+      </thead>
+      <tbody>
+        <% for (const m of modifications) { %>
+          <tr>
+            <td><%= m.titreActuel %></td>
+            <td><%= m.contenuPropose ? m.contenuPropose.titre : '' %></td>
+            <td><%= formaterDate(m.dateSoumission) %></td>
+            <td><a href="/backoffice/modifications/<%= m._id %>">Examiner</a></td>
+          </tr>
+        <% } %>
+      </tbody>
+    </table>
+  <% } %>
+</section>
+<%- include('partials/bas') %>

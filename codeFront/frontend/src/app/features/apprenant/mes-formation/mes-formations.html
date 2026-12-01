@@ -1,0 +1,35 @@
+<section class="page">
+  <h2>Mes formations</h2>
+
+  @if (chargement()) {
+    <p>Chargement...</p>
+  } @else if (erreur()) {
+    <p class="erreur">{{ erreur() }}</p>
+  } @else if (formations().length === 0) {
+    <p>Vous n'êtes inscrit à aucune formation pour le moment.</p>
+    <a routerLink="/catalogue">Voir le catalogue</a>
+  } @else {
+    @for (f of formations(); track f.inscriptionId) {
+      <div class="carte">
+        <h3>{{ f.titre }}</h3>
+        <p>Chapitres terminés : {{ f.chapitresTermines }} / {{ f.totalChapitres }}</p>
+
+        @if (f.statut === 'ACTIVE') {
+          @if (f.dernierChapitre) {
+            <p>Dernier chapitre consulté : {{ f.dernierChapitre.titre }}</p>
+          }
+          <a
+            class="bouton"
+            [routerLink]="['/apprenant/formation', f.formationId]"
+            [queryParams]="f.dernierChapitre ? { chapitre: f.dernierChapitre.id } : null"
+          >
+            {{ f.dernierChapitre ? 'Reprendre' : 'Commencer' }}
+          </a>
+        } @else {
+          <p class="attente">En attente de paiement</p>
+          <a class="bouton" [routerLink]="['/apprenant/paiement', f.formationId]">Payer</a>
+        }
+      </div>
+    }
+  }
+</section>
