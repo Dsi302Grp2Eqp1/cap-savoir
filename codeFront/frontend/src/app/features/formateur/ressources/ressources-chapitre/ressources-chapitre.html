@@ -84,7 +84,7 @@
           ><input
             [id]="'fichier-' + chapitre._id"
             type="file"
-            [accept]="formats[brouillon.type]"
+            [accept]="accept[brouillon.type]"
             (change)="fichierChoisi.emit($event)"
           /><small>Formats : {{ formats[brouillon.type] }} · 50 Mo maximum.</small>
         }

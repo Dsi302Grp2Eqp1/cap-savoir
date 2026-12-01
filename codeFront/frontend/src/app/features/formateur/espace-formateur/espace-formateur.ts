@@ -13,7 +13,8 @@ import { ChapitreFormulaire } from '../chapitres/chapitre-formulaire/chapitre-fo
 import { RessourcesChapitre } from '../ressources/ressources-chapitre/ressources-chapitre';
 import { Formation, FormulaireFormation } from '../formations/models/formation.model';
 import { Chapitre, BrouillonChapitre } from '../chapitres/models/chapitre.model';
-import { Ressource, BrouillonRessource } from '../ressources/models/ressource.model';
+import { Ressource, BrouillonRessource, TypeRessource } from '../ressources/models/ressource.model';
+import { erreurFichier } from '../ressources/ressource.config';
 import { ModificationFormation } from '../modifications/modification-formation';
 @Component({
   selector: 'app-espace-formateur',
@@ -123,16 +124,17 @@ export class EspaceFormateur implements OnInit, OnDestroy {
     });
   }
   choisirImage(event: Event) {
-    this.image = this.fichierChoisi(event);
+    this.image = this.fichierChoisi(event, 'IMAGE');
   }
   choisirRessource(id: string, event: Event) {
-    this.ressources[id].fichier = this.fichierChoisi(event);
+    this.ressources[id].fichier = this.fichierChoisi(event, this.ressources[id].type);
   }
-  private fichierChoisi(event: Event): File | undefined {
+  private fichierChoisi(event: Event, type: TypeRessource): File | undefined {
     const input = event.target as HTMLInputElement;
     const fichier = input.files?.[0];
-    if (fichier && (fichier.size > 50 * 1024 * 1024 || fichier.size === 0)) {
-      this.erreur.set('Choisissez un fichier non vide de 50 Mo maximum.');
+    const erreur = fichier ? erreurFichier(fichier, type) : null;
+    if (erreur) {
+      this.erreur.set(erreur);
       input.value = '';
       return undefined;
     }

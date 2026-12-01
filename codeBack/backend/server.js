@@ -1,4 +1,5 @@
 require('dotenv').config();
+require('./src/utils/configuration').verifierProduction();
 const app = require('./src/app');
 const { connecter } = require('./src/db');
 
