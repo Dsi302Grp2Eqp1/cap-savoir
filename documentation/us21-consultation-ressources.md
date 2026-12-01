@@ -1,6 +1,6 @@
 # US21 — Lire les ressources et suivre un chapitre
 
-Source : `capSavoir_Backlog_vf.docx`, US21. Branche indépendante depuis `main`.
+Source : `capSavoir_Backlog_vf.docx`, US21. Fonctionnalité regroupée avec US11 et US15 sur la branche `feature/us11-us15-us21`, depuis `main`.
 
 ## Parcours dans Angular
 

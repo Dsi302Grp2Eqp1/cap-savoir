@@ -1,6 +1,6 @@
 # US11 — Soumettre une formation à l'agent
 
-Source : `capSavoir_Backlog_vf.docx`, US11. Cette branche contient uniquement US11, à partir du dernier `main` de l'équipe.
+Source : `capSavoir_Backlog_vf.docx`, US11. Cette fonctionnalité est regroupée avec US15 et US21 sur la branche `feature/us11-us15-us21`, à partir du `main` de l'équipe.
 
 Dans l'espace formateur, ouvrir un brouillon puis cliquer sur **Soumettre à l'agent**. Le formulaire propose les liens vers l'éditeur de quiz déjà développé par l'équipe. Le backend vérifie le propriétaire, les informations de la formation, la présence d'au moins un chapitre et d'un quiz complet pour chaque chapitre. Les quiz sont recherchés dans `Quiz` par formation/chapitre : le champ `quizId` du chapitre peut être vide dans l'implémentation existante.
 

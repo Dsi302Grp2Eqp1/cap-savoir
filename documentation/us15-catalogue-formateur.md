@@ -1,6 +1,6 @@
 # US15 — Catalogue personnel et archivage
 
-Source : `capSavoir_Backlog_vf.docx`, US15. Branche indépendante depuis `main`.
+Source : `capSavoir_Backlog_vf.docx`, US15. Fonctionnalité regroupée avec US11 et US21 sur la branche `feature/us11-us15-us21`, depuis `main`.
 
 Le lien **Mes formations** du menu formateur ouvre `/formateur/catalogue`. Il affiche les formations du compte connecté, leur statut, les filtres et la pagination. Le lien **Consulter / gérer** ouvre directement la formation choisie dans l'éditeur existant. Le tableau n'est pas limité aux 100 derniers éléments : toutes les pages sont accessibles.
 
