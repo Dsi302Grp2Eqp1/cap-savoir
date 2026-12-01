@@ -108,6 +108,10 @@ function trouverSousDocument(tableau, id, nom) {
 }
 
 function reordonner(tableau, identifiants) {
+  // Chaque mutation passe par Formation.save() avec optimisticConcurrency.
+  // Mongoose filtre sur __v et l'incrémente, même si on remplace un tableau de
+  // sous-documents. Une sauvegarde concurrente périmée produit VersionError,
+  // traduite en HTTP 409 par le middleware erreurs : aucun ordre n'est écrasé.
   const message = 'Fournir tous les identifiants une seule fois.';
   if (!Array.isArray(identifiants) || identifiants.length !== tableau.length) {
     throw new ErreurApi(400, message);
