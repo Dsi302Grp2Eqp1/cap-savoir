@@ -1,4 +1,4 @@
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { InscriptionService } from '../catalogue/inscription.service';
 
@@ -9,11 +9,11 @@ import { InscriptionService } from '../catalogue/inscription.service';
   styleUrl: './mes-formations.css',
 })
 export class MesFormations implements OnInit {
+  private inscriptionService = inject(InscriptionService);
+
   formations = signal<any[]>([]);
   chargement = signal(true);
   erreur = signal('');
-
-  constructor(private inscriptionService: InscriptionService) {}
 
   ngOnInit() {
     this.inscriptionService.mesInscriptions().subscribe({
