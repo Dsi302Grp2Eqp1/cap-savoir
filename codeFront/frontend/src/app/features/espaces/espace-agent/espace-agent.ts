@@ -1,8 +1,9 @@
 import { Component, inject } from '@angular/core';
 import { AuthService } from '../../../core/auth/auth.service';
+import { environment } from '../../../../environments/environment';
 
-// US03 : espace réservé au rôle AGENT. Contenu à compléter par les US
-// demandes formateur (US06, US38), validation des formations (US39, US40, US12…).
+// US03 : espace réservé au rôle AGENT. Le travail de l'agent (demandes formateur,
+// validation des formations) se fait dans le back-office EJS du serveur.
 @Component({
   selector: 'app-espace-agent',
   templateUrl: './espace-agent.html',
@@ -10,4 +11,5 @@ import { AuthService } from '../../../core/auth/auth.service';
 })
 export class EspaceAgent {
   readonly utilisateur = inject(AuthService).utilisateur;
+  readonly backOffice = `${environment.apiUrl}/backoffice/`;
 }
