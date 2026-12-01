@@ -3,6 +3,7 @@ const { authentifier, exigerRole } = require('../middlewares/authentification');
 const controller = require('../controllers/formations');
 // US03 : réservé aux formateurs connectés ; req.utilisateur est le formateur courant.
 router.use(authentifier, exigerRole('FORMATEUR'));
+router.use(require('./soumissions')); // US11 : hérite du middleware ci-dessus.
 
 // Formations
 router.get('/', controller.lister);

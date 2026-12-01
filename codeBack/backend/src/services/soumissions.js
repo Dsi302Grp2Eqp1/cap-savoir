@@ -1,5 +1,5 @@
-const { Formation, Demande, Quiz } = require('../models');
-const formations = require('./formations');
+const { isObjectIdOrHexString } = require('mongoose');
+const repository = require('../repositories/soumissions');
 const ErreurApi = require('../utils/erreur-api');
 
 async function quizComplet(quiz) {
@@ -9,8 +9,14 @@ async function quizComplet(quiz) {
     if (err.name === 'ValidationError') return false;
     throw err;
   }
-  return quiz.questions.every(question =>
-    question.propositions.filter(proposition => proposition.estCorrecte).length === 1);
+  for (const question of quiz.questions) {
+    let bonnesReponses = 0;
+    for (const proposition of question.propositions) {
+      if (proposition.estCorrecte) bonnesReponses++;
+    }
+    if (bonnesReponses !== 1) return false;
+  }
+  return true;
 }
 
 async function listerManques(formation) {
@@ -24,7 +30,7 @@ async function listerManques(formation) {
 
   // Les quiz de l'équipe sont liés par formationId/chapitreId : quizId dans
   // le chapitre peut être vide, même si le quiz existe bien dans la collection.
-  const quiz = await Quiz.find({ formationId: formation._id });
+  const quiz = await repository.trouverQuiz(formation._id);
   for (const chapitre of formation.chapitres) {
     const evaluation = quiz.find(q => String(q.chapitreId) === String(chapitre._id));
     if (!evaluation) {
@@ -37,7 +43,13 @@ async function listerManques(formation) {
 }
 
 async function soumettre(utilisateur, formationId) {
-  const formation = await formations.obtenir(utilisateur, formationId);
+  if (!isObjectIdOrHexString(formationId)) {
+    throw new ErreurApi(400, 'Identifiant invalide.');
+  }
+  const formation = await repository.trouverFormation(utilisateur._id, formationId);
+  if (!formation) {
+    throw new ErreurApi(404, 'Formation introuvable.');
+  }
   if (formation.statut !== 'BROUILLON') {
     throw new ErreurApi(409, 'Seule une formation en brouillon peut être soumise.');
   }
@@ -50,16 +62,11 @@ async function soumettre(utilisateur, formationId) {
 
   // Une seule requête réserve le brouillon à la version vérifiée. Une édition
   // ou une autre soumission concurrente fait échouer cette mise à jour.
-  const version = formation.__v === undefined ? { $exists: false } : formation.__v;
-  const soumise = await Formation.findOneAndUpdate(
-    { _id: formationId, 'formateur._id': utilisateur._id, statut: 'BROUILLON', __v: version },
-    { $set: { statut: 'SOUMISE' }, $inc: { __v: 1 } },
-    { new: true, runValidators: true },
-  );
+  const soumise = await repository.reserverBrouillon(formation);
   if (!soumise) throw new ErreurApi(409, 'Formation modifiée ailleurs. Rechargez la page avant de soumettre.');
 
   try {
-    const demande = await Demande.create({
+    const demande = await repository.creerDemande({
       type: 'VALIDATION', typeValidation: 'NOUVELLE_FORMATION',
       formationId: soumise._id, demandeur: soumise.formateur, statut: 'EN_ATTENTE',
     });
@@ -68,10 +75,7 @@ async function soumettre(utilisateur, formationId) {
     // Les deux collections sont écrites séparément.
     // Si la demande échoue, on rouvre uniquement la version qu'on vient de
     // soumettre, sans annuler une éventuelle décision déjà prise par un agent.
-    await Formation.updateOne(
-      { _id: soumise._id, statut: 'SOUMISE', __v: soumise.__v },
-      { $set: { statut: 'BROUILLON' }, $inc: { __v: 1 } },
-    );
+    await repository.rouvrirBrouillon(soumise);
     throw err;
   }
 }

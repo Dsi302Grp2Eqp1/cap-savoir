@@ -10,4 +10,6 @@ API : `POST /api/formations/:formationId/soumission`, réservée au formateur pr
 
 Les routes de chapitres, ressources et quiz existantes bloquent déjà les changements hors brouillon. Le formulaire est désactivé pendant l'envoi, puis devient en lecture seule après soumission.
 
+Pour lire le backend, suivre `routes/formations.js` puis `routes/soumissions.js`, `controllers/soumissions.js`, `services/soumissions.js` et `repositories/soumissions.js`. Le service vérifie les règles et prépare la demande. Le repository regroupe toutes les requêtes MongoDB (`Formation`, `Quiz`, `Demande`). Les modèles décrivent les champs et valident les documents. L'authentification du routeur parent s'applique à la route de soumission, sans deuxième lecture du profil pour cette action.
+
 Tests : `npm.cmd test` dans le backend ; `npm.cmd test -- --watch=false` et `npm.cmd run build` dans le frontend. Les tests couvrent les manques, les quiz incomplets, les droits, le statut, l'échec de demande, la double soumission et l'affichage Angular. Persistance simulée, aucune base réelle modifiée.

@@ -41,7 +41,6 @@ app.use('/api/auth', require('./routes/auth'));
 app.use('/api/demandes-formateur', require('./routes/demandes-formateur')); // US05, US07
 app.use('/backoffice', require('./routes/back-office'));                     // US06, US38 (EJS)
 app.use('/api/formations', require('./routes/formations'));
-app.use('/api/formations', require('./routes/soumissions')); // US11
 app.use('/api/catalogue', require('./routes/catalogue')); // US16
 app.use('/api/inscriptions', require('./routes/inscriptions')); // US17
 app.use('/api/modifications', require('./routes/modifications')); // US13
