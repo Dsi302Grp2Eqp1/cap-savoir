@@ -4,7 +4,9 @@ import { Router } from '@angular/router';
 import { CatalogueService } from './catalogue.service';
 import { InscriptionService } from './inscription.service';
 import { AuthService } from '../../../core/auth/auth.service';
-import { IMAGE_PAR_DEFAUT } from '../../agent/agent.service';
+
+export const IMAGE_PAR_DEFAUT =
+  'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="400" height="260"><rect width="100%" height="100%" fill="%23ede9fe"/></svg>';
 
 @Component({
   selector: 'app-catalogue',
@@ -72,8 +74,6 @@ export class CatalogueComponent implements OnInit {
     this.rechercher();
   }
 
-  // Les fichiers (/api/fichiers) sont réservés au formateur propriétaire : le
-  // catalogue public ne peut pas les lire. Image neutre en attendant une route publique.
   urlImage(formation: any) {
     const url = formation.image?.url;
     if (url && url.startsWith('http')) {

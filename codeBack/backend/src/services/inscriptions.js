@@ -45,4 +45,97 @@ async function inscrire(apprenantId, formationId) {
   return inscription;
 }
 
-module.exports = { inscrire };
+function trouverDernierConsulte(consultes) {
+  let dernier = null;
+
+  for (let i = 0; i < consultes.length; i++) {
+    if (dernier === null) {
+      dernier = consultes[i];
+    } else {
+      const dateActuelle = new Date(consultes[i].dateDerniereConsultation);
+      const dateDernier = new Date(dernier.dateDerniereConsultation);
+      if (dateActuelle > dateDernier) {
+        dernier = consultes[i];
+      }
+    }
+  }
+
+  return dernier;
+}
+
+function compterTermines(consultes) {
+  let total = 0;
+
+  for (let i = 0; i < consultes.length; i++) {
+    if (consultes[i].dateTerminaison) {
+      total = total + 1;
+    }
+  }
+
+  return total;
+}
+
+function trouverChapitre(chapitres, chapitreId) {
+  for (let i = 0; i < chapitres.length; i++) {
+    if (chapitres[i]._id.toString() === chapitreId.toString()) {
+      return { id: chapitres[i]._id, titre: chapitres[i].titre };
+    }
+  }
+
+  return null;
+}
+
+async function mesInscriptions(apprenantId) {
+  const inscriptions = await Inscription.find({
+    apprenantId: apprenantId,
+    statut: { $ne: 'ANNULEE' }
+  }).sort({ dateInscription: -1 });
+
+  const ids = [];
+  for (let i = 0; i < inscriptions.length; i++) {
+    ids.push(inscriptions[i].formationId);
+  }
+
+  const formations = await Formation.find({ _id: { $in: ids } }).select('titre prix image chapitres');
+
+  const formationParId = {};
+  for (let j = 0; j < formations.length; j++) {
+    formationParId[formations[j]._id.toString()] = formations[j];
+  }
+
+  const resultat = [];
+
+  for (let i = 0; i < inscriptions.length; i++) {
+    const inscription = inscriptions[i];
+    const formation = formationParId[inscription.formationId.toString()];
+
+    if (formation) {
+      const chapitres = formation.chapitres || [];
+      const consultes = inscription.chapitresConsultes || [];
+
+      const dernier = trouverDernierConsulte(consultes);
+      let dernierChapitre = null;
+
+      if (dernier) {
+        dernierChapitre = trouverChapitre(chapitres, dernier.chapitreId);
+      }
+
+      resultat.push({
+        inscriptionId: inscription._id,
+        formationId: formation._id,
+        titre: formation.titre,
+        image: formation.image || null,
+        prix: formation.prix,
+        statut: inscription.statut,
+        dateInscription: inscription.dateInscription,
+        dernierChapitre: dernierChapitre,
+        chapitresTermines: compterTermines(consultes),
+        totalChapitres: chapitres.length
+      });
+    }
+  }
+
+  return resultat;
+}
+
+module.exports = { inscrire, mesInscriptions };
