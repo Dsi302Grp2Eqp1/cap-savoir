@@ -15,6 +15,7 @@ import { Formation, FormulaireFormation } from '../formations/models/formation.m
 import { Chapitre, BrouillonChapitre } from '../chapitres/models/chapitre.model';
 import { Ressource, BrouillonRessource } from '../ressources/models/ressource.model';
 import { ModificationFormation } from '../modifications/modification-formation';
+import { SoumissionFormation } from '../soumissions/soumission-formation';
 @Component({
   selector: 'app-espace-formateur',
   imports: [
@@ -24,6 +25,7 @@ import { ModificationFormation } from '../modifications/modification-formation';
     ChapitreEditeur,
     ChapitreFormulaire,
     RessourcesChapitre,
+    SoumissionFormation,
     ModificationFormation
 ],
   templateUrl: './espace-formateur.html',
@@ -104,6 +106,11 @@ export class EspaceFormateur implements OnInit, OnDestroy {
       this.ressources[c._id] = { titre: '', type: 'PDF', texte: '' };
     });
     this.fichiersReinitialises.update((n) => n + 1);
+  }
+  formationSoumise(formation: Formation) {
+    this.afficher(formation);
+    this.formations.update(liste => liste.map(f => f._id === formation._id ? formation : f));
+    this.message.set('Formation soumise à l’agent.');
   }
   async ouvrir(id: string) {
     await this.executer(async () => {

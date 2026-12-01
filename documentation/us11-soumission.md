@@ -1,0 +1,13 @@
+# US11 — Soumettre une formation à l'agent
+
+Source : `capSavoir_Backlog_vf.docx`, US11. Cette branche contient uniquement US11, à partir du dernier `main` de l'équipe.
+
+Dans l'espace formateur, ouvrir un brouillon puis cliquer sur **Soumettre à l'agent**. Le formulaire propose les liens vers l'éditeur de quiz déjà développé par l'équipe. Le backend vérifie le propriétaire, les informations de la formation, la présence d'au moins un chapitre et d'un quiz complet pour chaque chapitre. Les quiz sont recherchés dans `Quiz` par formation/chapitre : le champ `quizId` du chapitre peut être vide dans l'implémentation existante.
+
+Une erreur 400 renvoie `erreur` et un tableau `manques`, affiché dans la page. Aucun changement de statut n'est effectué si la formation est incomplète. Une réussite crée une demande `VALIDATION / NOUVELLE_FORMATION / EN_ATTENTE`, avec sa date automatique, et passe la formation à `SOUMISE`.
+
+API : `POST /api/formations/:formationId/soumission`, réservée au formateur propriétaire. La réservation du brouillon filtre sa version `__v` et son statut ; une soumission ou édition concurrente produit 409. L'échec de création de la demande tente un retour conditionnel au brouillon. Les écritures dans les deux collections ne constituent pas une transaction : un arrêt brutal entre elles reste récupérable par le circuit agent existant, qui sait créer une demande manquante pour une formation soumise.
+
+Les routes de chapitres, ressources et quiz existantes bloquent déjà les changements hors brouillon. Le formulaire est désactivé pendant l'envoi, puis devient en lecture seule après soumission.
+
+Tests : `npm.cmd test` dans le backend ; `npm.cmd test -- --watch=false` et `npm.cmd run build` dans le frontend. Les tests couvrent les manques, les quiz incomplets, les droits, le statut, l'échec de demande, la double soumission et l'affichage Angular. Persistance simulée, aucune base réelle modifiée.

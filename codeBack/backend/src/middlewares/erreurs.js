@@ -29,5 +29,8 @@ module.exports = (err, req, res, next) => {
     console.error(err);
     message = "Erreur interne du serveur.";
   }
-  res.status(statut).json({ erreur: message });
+  res.status(statut).json({
+    erreur: message,
+    ...(Array.isArray(err.manques) ? { manques: err.manques } : {}),
+  });
 };

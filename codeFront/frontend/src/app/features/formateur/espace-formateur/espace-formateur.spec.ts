@@ -8,6 +8,8 @@ import { RessourcesService } from '../ressources/services/ressources.service';
 import { FichiersService } from '../shared/services/fichiers.service';
 import { Formation } from '../formations/models/formation.model';
 import { Fichier } from '../shared/models/fichier.model';
+import { SoumissionsService } from '../soumissions/soumissions.service';
+import { provideRouter } from '@angular/router';
 
 const image: Fichier = {
   nom: 'image.png',
@@ -49,6 +51,8 @@ describe('Espace formateur', () => {
     await TestBed.configureTestingModule({
       imports: [EspaceFormateur],
       providers: [
+        provideRouter([]),
+        { provide: SoumissionsService, useValue: { soumettre: vi.fn() } },
         { provide: FormationsService, useValue: service },
         { provide: ChapitresService, useValue: service },
         { provide: RessourcesService, useValue: service },
