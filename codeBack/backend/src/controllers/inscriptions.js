@@ -5,4 +5,8 @@ async function inscrire(req, res) {
   res.status(201).json(inscription);
 }
 
-module.exports = { inscrire };
+async function mesInscriptions(req, res) {
+  res.json(await service.mesInscriptions(req.utilisateur._id));
+}
+
+module.exports = { inscrire, mesInscriptions };

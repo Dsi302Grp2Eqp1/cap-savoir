@@ -1,0 +1,33 @@
+.page {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 24px 16px;
+}
+
+.carte {
+  background: #fff;
+  border: 1px solid #e7e9f2;
+  border-radius: 12px;
+  padding: 16px 20px;
+  margin-top: 16px;
+}
+
+.bouton {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 8px 16px;
+  background: #6c3cf5;
+  color: #fff;
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.attente {
+  color: #b7791f;
+  font-weight: 600;
+}
+
+.erreur {
+  color: #b42318;
+}

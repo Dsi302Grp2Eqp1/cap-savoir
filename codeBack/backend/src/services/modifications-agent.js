@@ -1,138 +1,129 @@
-const mongoose = require('mongoose');
-const models = require('../models');
+const { isObjectIdOrHexString } = require('mongoose');
+const { Formation, Demande } = require('../models');
 const ErreurApi = require('../utils/erreur-api');
 
-const Formation = models.Formation;
-const Demande = models.Demande;
-
-function verifierId(id) {
-  if (!mongoose.isValidObjectId(id)) {
+function verifierIdentifiant(id) {
+  if (!isObjectIdOrHexString(id)) {
     throw new ErreurApi(400, 'Identifiant invalide.');
   }
 }
 
-async function lister() {
-  const demandes = await Demande.find({
-    type: 'VALIDATION',
-    typeValidation: 'MODIFICATION',
-    statut: 'EN_ATTENTE'
-  })
-    .sort({ dateSoumission: 1 })
-    .lean();
-
-  const resultat = [];
-
-  for (let i = 0; i < demandes.length; i++) {
-    const d = demandes[i];
-    const formation = await Formation.findById(d.formationId).select('titre').lean();
-
-    if (formation) {
-      d.titreActuel = formation.titre;
-    } else {
-      d.titreActuel = '(formation introuvable)';
-    }
-
-    resultat.push(d);
-  }
-
-  return resultat;
+function echapper(texte) {
+  return texte.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-async function detail(id) {
-  verifierId(id);
-
+async function trouverDemandeEnAttente(formationId) {
   const demande = await Demande.findOne({
-    _id: id,
     type: 'VALIDATION',
-    typeValidation: 'MODIFICATION'
-  }).lean();
-
-  if (!demande) {
-    throw new ErreurApi(404, 'Modification introuvable.');
+    typeValidation: 'NOUVELLE_FORMATION',
+    formationId: formationId,
+    statut: 'EN_ATTENTE',
+  });
+  if (demande) {
+    return demande;
   }
 
-  const formation = await Formation.findById(demande.formationId).select('-chapitres').lean();
+  const formation = await Formation.findOne({ _id: formationId, statut: 'SOUMISE' });
+  if (!formation) {
+    return null;
+  }
 
+  return Demande.create({
+    type: 'VALIDATION',
+    typeValidation: 'NOUVELLE_FORMATION',
+    formationId: formationId,
+    demandeur: formation.formateur,
+    statut: 'EN_ATTENTE',
+  });
+}
+
+async function rechercher(criteres) {
+  const donnees = criteres || {};
+  const q = donnees.q;
+  const formateur = donnees.formateur;
+  const statut = donnees.statut;
+  const filtre = {};
+
+  if (statut && statut.trim()) {
+    filtre.statut = statut.trim().toUpperCase();
+  }
+
+  if (q && q.trim()) {
+    filtre.titre = new RegExp(echapper(q.trim()), 'i');
+  }
+
+  if (formateur && formateur.trim()) {
+    const motif = new RegExp(echapper(formateur.trim()), 'i');
+    filtre.$or = [{ 'formateur.nom': motif }, { 'formateur.prenom': motif }];
+  }
+
+  const formations = await Formation.find(filtre)
+    .select('-chapitres')
+    .sort({ _id: -1 })
+    .lean();
+
+  if (formations.length === 0) {
+    return { formations: [], message: 'Aucune formation ne correspond à votre recherche.' };
+  }
+  return { formations: formations, message: null };
+}
+
+async function detail(formationId) {
+  verifierIdentifiant(formationId);
+
+  const formation = await Formation.findById(formationId).lean();
   if (!formation) {
     throw new ErreurApi(404, 'Formation introuvable.');
   }
 
-  return { demande: demande, formation: formation };
+  const demande = await Demande.findOne({ type: 'VALIDATION', formationId: formationId })
+    .sort({ dateSoumission: -1 })
+    .lean();
+
+  return { formation: formation, demande: demande || null };
 }
 
-async function traiter(id, agent, donnees) {
-  verifierId(id);
+async function traiter(formationId, agent, donnees) {
+  verifierIdentifiant(formationId);
 
-  const decision = donnees.decision;
-  const commentaire = donnees.commentaire;
+  const decision = donnees && donnees.decision;
+  const commentaire = donnees && donnees.commentaire;
 
   if (decision !== 'accepter' && decision !== 'refuser') {
-    throw new ErreurApi(400, 'Décision invalide.');
+    throw new ErreurApi(400, 'Décision invalide : "accepter" ou "refuser".');
+  }
+  if (commentaire != null && (typeof commentaire !== 'string' || commentaire.length > 2000)) {
+    throw new ErreurApi(400, 'Commentaire invalide (maximum 2000 caractères).');
+  }
+  if (decision === 'refuser' && (!commentaire || !commentaire.trim())) {
+    throw new ErreurApi(400, 'Un motif est obligatoire pour refuser.');
   }
 
-  if (commentaire !== null && commentaire !== undefined) {
-    if (typeof commentaire !== 'string') {
-      throw new ErreurApi(400, 'Commentaire invalide.');
-    }
-    if (commentaire.length > 2000) {
-      throw new ErreurApi(400, 'Commentaire invalide.');
-    }
-  }
-
-  if (decision === 'refuser') {
-    if (!commentaire || commentaire.trim() === '') {
-      throw new ErreurApi(400, 'Un motif est obligatoire pour refuser.');
-    }
-  }
-
-  const demande = await Demande.findOne({
-    _id: id,
-    type: 'VALIDATION',
-    typeValidation: 'MODIFICATION'
-  });
-
+  const demande = await trouverDemandeEnAttente(formationId);
   if (!demande) {
-    throw new ErreurApi(404, 'Modification introuvable.');
+    throw new ErreurApi(404, 'Aucune demande de validation en attente pour cette formation.');
   }
 
-  if (demande.statut !== 'EN_ATTENTE') {
-    throw new ErreurApi(409, 'Cette modification est déjà traitée.');
-  }
+  const accepte = decision === 'accepter';
 
-  if (decision === 'accepter') {
-    const contenu = demande.contenuPropose;
-
-    const formation = await Formation.findOneAndUpdate(
-      { _id: demande.formationId, statut: 'PUBLIEE' },
-      {
-        titre: contenu.titre,
-        description: contenu.description,
-        categories: contenu.categories,
-        prix: contenu.prix
-      },
-      { new: true }
-    );
-
-    if (!formation) {
-      throw new ErreurApi(409, "La formation n'est plus publiée.");
-    }
-
-    demande.statut = 'ACCEPTEE';
-  } else {
-    demande.statut = 'REFUSEE';
-  }
-
-  if (commentaire) {
-    demande.commentaire = commentaire.trim();
-  } else {
-    demande.commentaire = null;
-  }
-
+  demande.statut = accepte ? 'ACCEPTEE' : 'REFUSEE';
+  demande.commentaire = commentaire ? commentaire.trim() : null;
   demande.dateDecision = new Date();
   demande.agentId = agent._id;
+  await demande.validate();
+
+  const formation = await Formation.findOneAndUpdate(
+    { _id: formationId, statut: 'SOUMISE' },
+    { statut: accepte ? 'PUBLIEE' : 'BROUILLON' },
+    { returnDocument: 'after' },
+  );
+  if (!formation) {
+    throw new ErreurApi(409, "Cette formation n'est pas en attente de validation.");
+  }
+
   await demande.save();
 
-  return { demande: demande };
+  return { formation: formation, demande: demande };
 }
 
-module.exports = { lister, detail, traiter };
+module.exports = { rechercher, detail, traiter };
