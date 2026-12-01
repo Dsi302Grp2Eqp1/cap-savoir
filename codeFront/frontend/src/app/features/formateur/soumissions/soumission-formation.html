@@ -1,0 +1,26 @@
+@if (formation.statut === 'BROUILLON') {
+  <section class="panel" aria-label="Soumission de la formation" [attr.aria-busy]="charge()">
+    <h3>Prête pour la validation ?</h3>
+    <p>Ajoutez au moins un chapitre et un quiz complet dans chaque chapitre, puis soumettez la formation à l’agent.</p>
+    @if (!charge() && !desactive) {
+      <ul>
+        @for (chapitre of formation.chapitres; track chapitre._id) {
+          <li><a [routerLink]="['/formateur/formations', formation._id, 'chapitres', chapitre._id, 'quiz']">Préparer le quiz : {{ chapitre.titre }}</a></li>
+        }
+      </ul>
+    }
+    <button type="button" (click)="soumettre()" [disabled]="charge() || desactive">
+      {{ charge() ? 'Envoi en cours…' : 'Soumettre à l’agent' }}
+    </button>
+    @if (erreur()) {
+      <div class="notice error" role="alert">
+        <p>{{ erreur() }}</p>
+        @if (manques().length) {
+          <ul>@for (manque of manques(); track $index) { <li>{{ manque }}</li> }</ul>
+        }
+      </div>
+    }
+  </section>
+} @else if (formation.statut === 'SOUMISE') {
+  <p class="notice" role="status">Formation soumise à l’agent. Les modifications sont bloquées pendant la validation.</p>
+}

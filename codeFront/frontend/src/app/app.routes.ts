@@ -7,6 +7,12 @@ const versEspace = () => inject(AuthService).espaceParDefaut();
 
 export const routes: Routes = [
   {
+    path: 'apprenant/formation/:formationId/chapitre/:chapitreId',
+    canActivate: [roleGuard('APPRENANT')],
+    loadComponent: () => import('./features/apprenant/formation/chapitre/chapitre-lecture').then(m => m.ChapitreLecture),
+  },
+  // US19 : contenu d'une formation payée (accès vérifié par le serveur).
+  {
     path: 'apprenant/formation/:formationId',
     canActivate: [roleGuard('APPRENANT')],
     loadComponent: () =>
@@ -73,6 +79,16 @@ export const routes: Routes = [
     canActivate: [roleGuard('APPRENANT')],
     loadComponent: () =>
       import('./features/apprenant/quiz/quiz-resultat/quiz-resultat').then((m) => m.QuizResultat),
+  },
+  {
+    path: 'formateur/catalogue',
+    canActivate: [roleGuard('FORMATEUR')],
+    loadComponent: () => import('./features/formateur/catalogue/catalogue-formateur').then(m => m.CatalogueFormateur),
+  },
+  {
+    path: 'formateur/formations/:formationId',
+    canActivate: [roleGuard('FORMATEUR')],
+    loadComponent: () => import('./features/formateur/espace-formateur/espace-formateur').then(m => m.EspaceFormateur),
   },
   {
     path: 'formateur',

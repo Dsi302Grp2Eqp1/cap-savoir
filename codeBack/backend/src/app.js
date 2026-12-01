@@ -37,9 +37,10 @@ app.use('/api/auth', require('./routes/auth'));
 app.use('/api/demandes-formateur', require('./routes/demandes-formateur'));
 app.use('/backoffice', require('./routes/back-office'));
 app.use('/api/formations', require('./routes/formations'));
-app.use('/api/catalogue', require('./routes/catalogue'));
-app.use('/api/inscriptions', require('./routes/inscriptions'));
-app.use('/api/modifications', require('./routes/modifications'));
+app.use('/api/catalogue', require('./routes/catalogue')); // US16
+app.use('/api/inscriptions', require('./routes/inscriptions')); // US17
+app.use('/api/modifications', require('./routes/modifications')); // US13
+app.use('/api/catalogue-formateur', require('./routes/catalogue-formateur')); // US15
 app.use('/api/fichiers', require('./routes/fichiers'));
 app.use('/api/paiements', require('./routes/paiements'));
 app.use('/api/contenu', require('./routes/contenu'));

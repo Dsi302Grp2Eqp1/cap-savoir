@@ -1,5 +1,6 @@
 import { Component, OnInit, OnDestroy, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
+import { ActivatedRoute } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormationsService } from '../formations/services/formations.service';
 import { ChapitresService } from '../chapitres/services/chapitres.service';
@@ -16,6 +17,7 @@ import { Chapitre, BrouillonChapitre } from '../chapitres/models/chapitre.model'
 import { Ressource, BrouillonRessource, TypeRessource } from '../ressources/models/ressource.model';
 import { erreurFichier } from '../ressources/ressource.config';
 import { ModificationFormation } from '../modifications/modification-formation';
+import { SoumissionFormation } from '../soumissions/soumission-formation';
 @Component({
   selector: 'app-espace-formateur',
   imports: [
@@ -25,12 +27,14 @@ import { ModificationFormation } from '../modifications/modification-formation';
     ChapitreEditeur,
     ChapitreFormulaire,
     RessourcesChapitre,
+    SoumissionFormation,
     ModificationFormation
 ],
   templateUrl: './espace-formateur.html',
   styleUrl: './espace-formateur.css',
 })
 export class EspaceFormateur implements OnInit, OnDestroy {
+  private readonly route = inject(ActivatedRoute, { optional: true });
   private readonly formationsService = inject(FormationsService);
   private readonly chapitresService = inject(ChapitresService);
   private readonly ressourcesService = inject(RessourcesService);
@@ -49,8 +53,10 @@ export class EspaceFormateur implements OnInit, OnDestroy {
   ressources: Record<string, BrouillonRessource> = {};
   readonly fichiersReinitialises = signal(0);
 
-  ngOnInit() {
-    void this.actualiser();
+  async ngOnInit() {
+    await this.actualiser();
+    const id = this.route?.snapshot.paramMap.get('formationId');
+    if (id) await this.ouvrir(id);
   }
   ngOnDestroy() {
     this.libererCouverture();
@@ -105,6 +111,11 @@ export class EspaceFormateur implements OnInit, OnDestroy {
       this.ressources[c._id] = { titre: '', type: 'PDF', texte: '' };
     });
     this.fichiersReinitialises.update((n) => n + 1);
+  }
+  formationSoumise(formation: Formation) {
+    this.afficher(formation);
+    this.formations.update(liste => liste.map(f => f._id === formation._id ? formation : f));
+    this.message.set('Formation soumise à l’agent.');
   }
   async ouvrir(id: string) {
     await this.executer(async () => {

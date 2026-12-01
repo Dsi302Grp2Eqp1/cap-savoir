@@ -35,6 +35,12 @@
       />
     } @else if (selection(); as formation) {
       <app-formation-resume [formation]="formation" [couverture]="couverture()" />
+      <app-soumission-formation
+        [formation]="formation"
+        [desactive]="charge()"
+        (traitement)="charge.set($event)"
+        (soumise)="formationSoumise($event)"
+      />
       <div class="section-heading">
         <div>
           <span class="eyebrow">02 / PARCOURS PÉDAGOGIQUE</span>
