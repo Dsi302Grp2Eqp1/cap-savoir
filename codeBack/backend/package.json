@@ -9,7 +9,6 @@
     "dev": "node --watch server.js",
     "test": "node --test \"test/**/*.test.js\"",
     "db:init": "node scripts/init-db.js",
-    "config:production": "node scripts/verifier-production.js",
     "fichiers:audit": "node scripts/auditer-fichiers.js",
     "utilisateur:creer": "node scripts/creer-utilisateur.js"
   },
