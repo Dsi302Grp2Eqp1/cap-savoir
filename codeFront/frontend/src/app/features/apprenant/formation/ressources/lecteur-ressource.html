@@ -1,0 +1,65 @@
+<section [attr.aria-busy]="charge()" [attr.aria-label]="ressource.titre">
+  <div class="entete">
+    <h3>{{ ressource.titre }}</h3>
+    @if (url()) {
+      <a [href]="url()" [download]="ressource.nomFichier">Télécharger l’original</a>
+    }
+  </div>
+  @if (charge()) {
+    <p role="status">Chargement de la ressource…</p>
+  }
+  @if (erreur()) {
+    <p class="erreur" role="alert">{{ erreur() }}</p>
+    <button type="button" (click)="charger()">Réessayer</button>
+  }
+  @if (avertissement()) {
+    <p class="notice" role="status">{{ avertissement() }}</p>
+  }
+  @if (!charge() && url()) {
+    @switch (ressource.type) {
+      @case ('VIDEO') {
+        <video
+          controls
+          preload="metadata"
+          [src]="url()"
+          (error)="
+            avertissement.set(
+              'Le navigateur ne lit pas ce format vidéo. Téléchargez l’original pour utiliser un lecteur compatible.'
+            )
+          "
+        >
+          Votre navigateur ne lit pas cette vidéo.
+        </video>
+      }
+      @case ('PDF') {
+        <iframe [src]="pdf()" [title]="ressource.titre + ' — PDF'"></iframe>
+      }
+      @case ('IMAGE') {
+        <img
+          [src]="url()"
+          [alt]="ressource.titre"
+          (error)="avertissement.set('Impossible d’afficher cette image. Téléchargez l’original.')"
+        />
+      }
+      @case ('TEXTE') {
+        <pre>{{ texte() }}</pre>
+      }
+      @default {
+        <p class="muted">
+          Aperçu textuel. Téléchargez l’original pour conserver les images, animations et la mise en
+          page.
+        </p>
+        @for (page of pages(); track $index) {
+          <article class="page">
+            <h4>{{ page.titre }}</h4>
+            @for (paragraphe of page.paragraphes; track $index) {
+              <p>{{ paragraphe }}</p>
+            } @empty {
+              <p class="muted">Cette page ne contient pas de texte à afficher.</p>
+            }
+          </article>
+        }
+      }
+    }
+  }
+</section>

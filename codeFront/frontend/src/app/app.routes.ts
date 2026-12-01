@@ -7,6 +7,11 @@ import { AuthService } from './core/auth/auth.service';
 const versEspace = () => inject(AuthService).espaceParDefaut();
 
 export const routes: Routes = [
+  {
+    path: 'apprenant/formation/:formationId/chapitre/:chapitreId',
+    canActivate: [roleGuard('APPRENANT')],
+    loadComponent: () => import('./features/apprenant/formation/chapitre/chapitre-lecture').then(m => m.ChapitreLecture),
+  },
   // US19 : contenu d'une formation payée (accès vérifié par le serveur).
   {
     path: 'apprenant/formation/:formationId',

@@ -1,0 +1,81 @@
+<main>
+  <a class="retour" [routerLink]="['/apprenant/formation', formationId]"
+    >← Revenir à la formation</a
+  >
+  @if (charge()) {
+    <p role="status">Chargement du chapitre…</p>
+  }
+  @if (erreur()) {
+    <p class="erreur notice" role="alert">{{ erreur() }}</p>
+  }
+  @if (chapitre(); as c) {
+    <header>
+      <span class="eyebrow">{{ c.formationTitre }}</span>
+      <h2>{{ c.ordre }}. {{ c.titre }}</h2>
+      @if (c.description) {
+        <p>{{ c.description }}</p>
+      }
+      <small
+        >Dernière consultation :
+        {{ c.progression.dateDerniereConsultation | date: 'dd/MM/yyyy HH:mm' }}</small
+      >
+    </header>
+    <div class="parcours">
+      <nav class="panel ressources" aria-label="Ressources du chapitre">
+        <h3>Ressources</h3>
+        @for (ressource of c.ressources; track ressource._id) {
+          <button
+            type="button"
+            [class.active]="selection()?._id === ressource._id"
+            [attr.aria-current]="selection()?._id === ressource._id ? 'true' : null"
+            (click)="selection.set(ressource)"
+          >
+            <span>{{ ressource.ordre }}. {{ ressource.titre }}</span
+            ><small>{{ ressource.type }}</small>
+          </button>
+        } @empty {
+          <p>Aucune ressource dans ce chapitre.</p>
+        }
+      </nav>
+      <section class="panel contenu">
+        @if (selection(); as ressource) {
+          <app-lecteur-ressource
+            [formationId]="formationId"
+            [chapitreId]="chapitreId"
+            [ressource]="ressource"
+          />
+        } @else {
+          <p>Les ressources de ce chapitre ne sont pas encore disponibles.</p>
+        }
+      </section>
+    </div>
+    <div class="panel fin">
+      @if (c.progression.dateTerminaison) {
+        <p class="succes" role="status">
+          Chapitre terminé le {{ c.progression.dateTerminaison | date: 'dd/MM/yyyy HH:mm' }}.
+        </p>
+      } @else {
+        <button type="button" (click)="terminer()" [disabled]="termineEnCours()">
+          {{ termineEnCours() ? 'Enregistrement…' : 'Marquer le chapitre comme terminé' }}
+        </button>
+      }
+      @if (c.quizId) {
+        <a [routerLink]="['/apprenant/quiz', c.quizId, 'passer']">Passer le quiz du chapitre</a>
+      }
+      <nav class="navigation" aria-label="Parcourir les chapitres">
+        @if (c.precedent) {
+          <a [routerLink]="['/apprenant/formation', formationId, 'chapitre', c.precedent._id]"
+            >← {{ c.precedent.titre }}</a
+          >
+        }
+        @if (c.suivant) {
+          <a [routerLink]="['/apprenant/formation', formationId, 'chapitre', c.suivant._id]"
+            >{{ c.suivant.titre }} →</a
+          >
+        }
+      </nav>
+    </div>
+  } @else if (!charge()) {
+    <button type="button" (click)="charger()">Réessayer</button>
+  }
+</main>
