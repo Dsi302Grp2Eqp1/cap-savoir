@@ -18,8 +18,8 @@ codeBack/backend/src/
   controllers/     lecture de la requête et réponse HTTP
   services/        règles métier, persistance et stockage des fichiers
   models/          schémas Mongoose déjà présents dans le dépôt
-  middlewares/     contexte formateur temporaire et gestion des erreurs
-  utils/           classe ErreurApi
+  middlewares/     authentification, contrôle des rôles et gestion des erreurs
+  utils/           ErreurApi, jetons et contrôle de configuration de production
 
 codeFront/frontend/src/app/features/formateur/
   espace-formateur/        composant principal et orchestration des actions
@@ -147,6 +147,28 @@ Chaque fichier est limité à 50 Mo et son format est détecté d'après son con
 
 Retirer une ressource supprime sa référence dans la formation. Le fichier physique est conservé pour éviter d'effacer un fichier encore utilisé ailleurs. Les téléversements abandonnés restent également sur disque ; leur nettoyage et un stockage partagé pour un déploiement sur plusieurs instances seront à traiter avec la configuration finale. Les mises à jour concurrentes d'une formation utilisent le contrôle de version Mongoose et répondent 409 en cas de conflit.
 
+### Corrections du commentaire de revue US08/US09/US10
+
+Le commentaire joint analyse l'ancienne PR fusionnée. La version de l'équipe récupérée depuis `origin/main` (`f6652df`, PR #32) contient déjà l'authentification réelle. Les corrections sont réalisées sur `fix/us08-us10-retours-review`, pas sur `main`.
+
+| Remarque | Traitement |
+| --- | --- |
+| 1. Fichier sans métadonnées après une interruption | Le contenu et le JSON sont préparés dans un dossier temporaire `.upload-*`, puis publiés ensemble par un seul renommage en `<uuid>.<extension>.d`. Une erreur nettoie uniquement le temporaire créé par cette requête. Un arrêt brutal peut laisser un temporaire, qui reste inaccessible via l'API et est signalé par l'audit. Les anciennes paires fichier/JSON restent lisibles sans migration. |
+| 2. Chemins de fichiers | Contrôle de l'identifiant propriétaire, de l'UUID et de la frontière du dossier avec `path.resolve` et `path.relative`, avant lecture/écriture. |
+| 3 et 9. Deux réorganisations simultanées | Le mécanisme `optimisticConcurrency` existant est conservé et documenté. Un test HTTP utilise le vrai `save()` Mongoose et simule uniquement le pilote : il vérifie le filtre `__v`, son incrément, puis les réponses 200 et 409 pour les chapitres et les ressources. |
+| 4. Profil global `FORMATEUR_ID` | Déjà supprimé par l'équipe au profit du JWT et du profil relu en base. Aucun avertissement sur cet ancien contournement n'est ajouté puisqu'il n'existe plus. |
+| 5. Téléchargement par un autre utilisateur | Le contrôleur compare le propriétaire avec le véritable demandeur authentifié. L'hypothèse est documentée et un test avec un deuxième formateur connecté attend 404. |
+| 6. Texte vide | Choix conservé : une ressource doit contenir au moins un caractère non blanc. Tabulations et sauts de ligne sont autorisés dans un texte rédigé. Le commentaire et le message d'erreur précisent cette règle. |
+| 7. Formats dans Angular | Les attributs `accept` existaient déjà pour les extensions ; ils incluent maintenant les MIME. Extension, MIME connu et taille sont vérifiés dès la sélection et avant l'appel HTTP. Le serveur continue de vérifier la signature réelle du fichier. |
+| 8. Tests manquants | Ajout des conflits de réorganisation, erreurs d'écriture/renommage, permission refusée, audit des fichiers incomplets, refus de téléchargement par un autre compte et changements répétés de rôle. Les profils renvoyés par le faux dépôt sont indépendants. |
+| 10. Secret par défaut en production | `.env.example` ne contenait déjà plus `change-me`. Le démarrage en `NODE_ENV=production` refuse un secret absent, court ou une valeur par défaut. Aucune valeur secrète n'est affichée. |
+
+L'audit est une lecture seule : `npm.cmd run fichiers:audit`. Il signale les temporaires (y compris un téléversement éventuellement en cours) et les anciennes paires incomplètes, sans rien supprimer. Le lancer au calme avant toute décision manuelle de nettoyage. Il ne détecte pas les fichiers complets qui ne sont plus référencés par MongoDB ; la politique de rétention reste à définir.
+
+Pour le déploiement, `NODE_ENV=production` et une clé `JWT_SECRET` aléatoire sont configurés dans Azure (géré par P1, comme la CI/CD).
+
+La limite de 50 Mo et le téléversement en mémoire sont conservés. Pour la production, restent à prévoir le stockage persistant/partagé, la rétention des fichiers complets abandonnés, le suivi des RU Cosmos DB et la configuration CORS de l'origine Angular. Ces points de surveillance ne sont pas présentés comme des corrections réalisées.
+
 ## Vérifications sans base
 
 ```powershell
@@ -158,3 +180,5 @@ npm.cmd run build
 ```
 
 Les tests HTTP utilisent les modèles Mongoose et une persistance simulée en mémoire. Ils ne démarrent pas MongoDB et ne créent aucune base. Les fichiers de test sont temporaires et supprimés à la fin. Les tests Angular remplacent le service HTTP par des réponses contrôlées. Sur Cosmos DB, la connexion aux sept collections, la lecture des formations via l'API et la présence de la formation créée depuis Angular ont également été vérifiées.
+
+Les tests de concurrence vérifient le comportement de Mongoose avec un pilote simulé ; ils ne constituent pas un test de charge ni une validation de concurrence sur le service Cosmos DB réel. Les erreurs de permission sont simulées pour obtenir un résultat reproductible sur Windows et Linux. Les vérifications Cosmos DB mentionnées ci-dessus proviennent du travail antérieur : cette passe de correction ne se connecte pas à la base réelle.

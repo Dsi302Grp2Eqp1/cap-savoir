@@ -1,0 +1,45 @@
+<%- include('partials/haut', { titre: 'Formations' }) %>
+<h1>Formations</h1>
+<p class="muted">Consultez et recherchez les formations soumises par les formateurs.</p>
+
+<section class="carte">
+  <form method="get" action="/backoffice/formations" style="display:grid;grid-template-columns:2fr 2fr 1fr auto;gap:8px;align-items:center">
+    <input type="text" name="q" placeholder="Titre" value="<%= q %>">
+    <input type="text" name="formateur" placeholder="Formateur" value="<%= formateur %>">
+    <select name="statut" style="padding:10px;border:1px solid var(--bordure);border-radius:8px">
+      <option value="" <%= statut === '' ? 'selected' : '' %>>Tous</option>
+      <% for (const s of statutsFormation) { %>
+        <option value="<%= s %>" <%= statut === s ? 'selected' : '' %>><%= libellesFormation[s] %></option>
+      <% } %>
+    </select>
+    <button type="submit">Rechercher</button>
+  </form>
+</section>
+
+<section class="carte">
+  <% if (!formations.length) { %>
+    <p class="muted"><%= message || 'Aucune formation.' %></p>
+  <% } else { %>
+    <table>
+      <thead>
+        <tr><th>Titre</th><th>Formateur</th><th>Prix</th><th>Statut</th><th></th></tr>
+      </thead>
+      <tbody>
+        <% for (const f of formations) { %>
+          <tr>
+            <td><%= f.titre %></td>
+            <td><%= f.formateur ? (f.formateur.prenom || '') + ' ' + (f.formateur.nom || '') : '' %></td>
+            <td><%= f.prix %></td>
+            <td>
+              <span class="badge <%= f.statut === 'SOUMISE' ? 'EN_ATTENTE' : (f.statut === 'PUBLIEE' ? 'ACCEPTEE' : '') %>">
+                <%= libellesFormation[f.statut] || f.statut %>
+              </span>
+            </td>
+            <td><a href="/backoffice/formations/<%= f._id %>">Consulter</a></td>
+          </tr>
+        <% } %>
+      </tbody>
+    </table>
+  <% } %>
+</section>
+<%- include('partials/bas') %>

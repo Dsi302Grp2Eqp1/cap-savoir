@@ -24,9 +24,13 @@ test('US08/09/10 : parcours HTTP sans base de données', async (t) => {
   // Formateur connecté (US02/US03) : jeton signé pour ce profil.
   process.env.JWT_SECRET = 'secret-de-test-uniquement';
   let jeton = signer(personne);
+  const utilisateurs = new Map([[String(personne._id), personne]]);
   const documents = new Map();
   t.mock.method(Utilisateur, 'findById', (id) => ({
-    select: async () => (id === String(personne._id) ? personne : null),
+    select: async () => {
+      const utilisateur = utilisateurs.get(String(id));
+      return utilisateur ? { ...utilisateur, roles: [...utilisateur.roles] } : null;
+    },
   }));
   t.mock.method(Formation, 'create', async (donnees) => {
     const doc = new Formation(donnees);
@@ -81,6 +85,11 @@ test('US08/09/10 : parcours HTTP sans base de données', async (t) => {
       jeton = valide;
       personne.roles = ['APPRENANT'];
       await requete('GET', '/api/formations', undefined, 403);
+      await requete('GET', '/api/fichiers/x/y', undefined, 403);
+      personne.roles = ['FORMATEUR'];
+      await requete('GET', '/api/formations');
+      personne.roles = ['APPRENANT'];
+      await requete('GET', '/api/formations', undefined, 403);
       personne.roles = ['FORMATEUR'];
     });
     await t.test(
@@ -98,10 +107,17 @@ test('US08/09/10 : parcours HTTP sans base de données', async (t) => {
         await upload('TEXTE', png, 'image-deguisee.txt', 400);
         await upload('PDF', png, 'faux.pdf', 400);
         const telechargement = (enTetes) => fetch(base + image.url, { headers: enTetes });
-        assert.equal((await telechargement({ Authorization: `Bearer ${jeton}` })).status, 200);
+        const reponseImage = await telechargement({ Authorization: `Bearer ${jeton}` });
+        assert.equal(reponseImage.status, 200);
+        assert.match(reponseImage.headers.get('content-type'), /^image\/png/);
         assert.equal((await telechargement({})).status, 401, 'téléchargement réservé au formateur connecté');
         const autreId = String(new Types.ObjectId());
         await requete('GET', image.url.replace(String(personne._id), autreId), undefined, 404);
+        // Un autre vrai formateur connecté ne peut pas télécharger notre fichier.
+        const autre = { ...personne, _id: new Types.ObjectId(), roles: ['FORMATEUR'] };
+        utilisateurs.set(String(autre._id), autre);
+        const refus = await telechargement({ Authorization: `Bearer ${signer(autre)}` });
+        assert.equal(refus.status, 404);
       },
     );
     await t.test(

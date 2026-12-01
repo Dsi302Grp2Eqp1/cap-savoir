@@ -76,7 +76,11 @@ describe('Espace formateur', () => {
   it('permet de préparer une formation même quand la base reste non configurée', async () => {
     service['lister'].mockReturnValue(
       throwError(
-        () => new HttpErrorResponse({ status: 503, error: { erreur: 'Configurer FORMATEUR_ID.' } }),
+        () =>
+          new HttpErrorResponse({
+            status: 503,
+            error: { erreur: 'Base de données indisponible.' },
+          }),
       ),
     );
     const fixture = TestBed.createComponent(EspaceFormateur);
@@ -85,12 +89,32 @@ describe('Espace formateur', () => {
     await vi.waitFor(() => expect(fixture.componentInstance.charge()).toBe(false));
     await fixture.whenStable();
     expect(fixture.nativeElement.querySelector('[role="alert"]').textContent).toContain(
-      'Configurer FORMATEUR_ID.',
+      'Base de données indisponible.',
     );
     fixture.componentInstance.nouvelle();
     await fixture.whenStable();
     expect(fixture.nativeElement.querySelector('#titre')).toBeTruthy();
     expect(fixture.nativeElement.querySelector('button[type="submit"]').disabled).toBe(true);
+  });
+
+  it('refuse un mauvais format dès la sélection et affiche les MIME acceptés', async () => {
+    const fixture = TestBed.createComponent(EspaceFormateur);
+    await fixture.whenStable();
+    const component = fixture.componentInstance;
+    component.nouvelle();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const input: HTMLInputElement = fixture.nativeElement.querySelector('input[type="file"]');
+    expect(input.accept).toContain('image/png');
+    expect(input.accept).toContain('.png');
+    Object.defineProperty(input, 'files', {
+      value: [new File(['x'], 'faux.png', { type: 'application/pdf' })],
+    });
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+    await fixture.whenStable();
+    expect(component.image).toBeUndefined();
+    expect(component.erreur()).toContain('Format incompatible');
+    expect(service['televerser']).not.toHaveBeenCalled();
   });
 
   it('US08 : téléverse la couverture puis crée le brouillon avec les catégories normalisées', async () => {

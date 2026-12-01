@@ -7,6 +7,8 @@ async function televerser(req, res) {
 }
 
 async function telecharger(req, res) {
+  // authentifier fournit le véritable utilisateur connecté (jeton + profil en
+  // base). Le propriétaire de l'URL doit être ce demandeur, jamais un ID global.
   if (req.params.utilisateurId !== String(req.utilisateur._id)) {
     throw new ErreurApi(404, 'Fichier introuvable.');
   }
@@ -16,6 +18,7 @@ async function telecharger(req, res) {
 
   res.set('X-Content-Type-Options', 'nosniff');
   res.set('Cache-Control', 'private, no-store');
+  res.type(fichier.metadata.format);
   res.download(fichier.chemin, fichier.metadata.nom);
 }
 
