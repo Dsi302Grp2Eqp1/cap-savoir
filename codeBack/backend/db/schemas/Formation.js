@@ -12,6 +12,7 @@ CAP.creer("Formation", {
     prix:         { bsonType: "number", minimum: 0 },
     image:        CAP.fichier,
     statut:       { enum: ["BROUILLON", "SOUMISE", "PUBLIEE", "ARCHIVEE"] },
+    statutAvantArchivage: { enum: ["BROUILLON", "PUBLIEE"] }, // US15 : facultatif, conservé pendant l'archivage
     dateCreation: { bsonType: "date" },
     formateur:    CAP.resumePersonne,
     chapitres: {

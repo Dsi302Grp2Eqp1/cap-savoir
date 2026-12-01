@@ -24,6 +24,7 @@ const formationSchema = new Schema({
   prix:         { type: Number, required: true, min: 0 },
   image:        { type: fichierSchema, required: true },
   statut:       { type: String, required: true, enum: ['BROUILLON', 'SOUMISE', 'PUBLIEE', 'ARCHIVEE'] },
+  statutAvantArchivage: { type: String, enum: ['BROUILLON', 'PUBLIEE'] }, // US15 : restauration réversible
   dateCreation: { type: Date, required: true, default: Date.now },
   formateur:    { type: resumePersonneSchema, required: true },
   // vide en brouillon ; au moins 1 chapitre exigé à la soumission (code applicatif, US11)
