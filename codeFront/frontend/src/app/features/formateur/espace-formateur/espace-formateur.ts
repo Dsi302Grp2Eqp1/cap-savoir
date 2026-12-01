@@ -1,5 +1,6 @@
 import { Component, OnInit, OnDestroy, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
+import { ActivatedRoute } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormationsService } from '../formations/services/formations.service';
 import { ChapitresService } from '../chapitres/services/chapitres.service';
@@ -32,6 +33,7 @@ import { SoumissionFormation } from '../soumissions/soumission-formation';
   styleUrl: './espace-formateur.css',
 })
 export class EspaceFormateur implements OnInit, OnDestroy {
+  private readonly route = inject(ActivatedRoute, { optional: true });
   private readonly formationsService = inject(FormationsService);
   private readonly chapitresService = inject(ChapitresService);
   private readonly ressourcesService = inject(RessourcesService);
@@ -50,8 +52,10 @@ export class EspaceFormateur implements OnInit, OnDestroy {
   ressources: Record<string, BrouillonRessource> = {};
   readonly fichiersReinitialises = signal(0);
 
-  ngOnInit() {
-    void this.actualiser();
+  async ngOnInit() {
+    await this.actualiser();
+    const id = this.route?.snapshot.paramMap.get('formationId');
+    if (id) await this.ouvrir(id);
   }
   ngOnDestroy() {
     this.libererCouverture();

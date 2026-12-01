@@ -81,6 +81,16 @@ export const routes: Routes = [
 
   // ─── Espace formateur ─────────────────────────────────────────────────────
   {
+    path: 'formateur/catalogue',
+    canActivate: [roleGuard('FORMATEUR')],
+    loadComponent: () => import('./features/formateur/catalogue/catalogue-formateur').then(m => m.CatalogueFormateur),
+  },
+  {
+    path: 'formateur/formations/:formationId',
+    canActivate: [roleGuard('FORMATEUR')],
+    loadComponent: () => import('./features/formateur/espace-formateur/espace-formateur').then(m => m.EspaceFormateur),
+  },
+  {
     path: 'formateur',
     canActivate: [roleGuard('FORMATEUR')],
     loadComponent: () =>

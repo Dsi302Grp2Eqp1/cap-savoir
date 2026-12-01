@@ -1,0 +1,46 @@
+<main>
+  <div class="entete">
+    <div><span class="eyebrow">ESPACE FORMATEUR</span><h2>Mes formations</h2><p>Consultez votre catalogue et gérez la visibilité de vos formations.</p></div>
+    <a class="bouton" routerLink="/formateur">+ Créer une formation</a>
+  </div>
+  @if (erreur()) { <p class="notice erreur" role="alert">{{ erreur() }}</p> }
+  @if (message()) { <p class="notice succes" role="status">{{ message() }}</p> }
+  <section class="panel" [attr.aria-busy]="charge()">
+    <div class="outils">
+      <div><label for="statut">Filtrer par statut</label>
+        <select id="statut" [(ngModel)]="statut" (ngModelChange)="charger()" [disabled]="charge()">
+          <option value="">Tous les statuts</option><option value="BROUILLON">Brouillon</option>
+          <option value="SOUMISE">Soumise</option><option value="PUBLIEE">Publiée</option><option value="ARCHIVEE">Archivée</option>
+        </select>
+      </div>
+      <p>{{ total() }} formation(s)</p>
+      <button type="button" (click)="charger(page())" [disabled]="charge()">Actualiser</button>
+    </div>
+    @if (charge()) { <p role="status">Chargement en cours…</p> }
+    <div class="tableau">
+      <table>
+        <caption class="sr-only">Votre catalogue personnel de formations</caption>
+        <thead><tr><th scope="col">Formation</th><th scope="col">Statut</th><th scope="col">Prix</th><th scope="col">Création</th><th scope="col">Actions</th></tr></thead>
+        <tbody>
+          @for (formation of formations(); track formation._id) {
+            <tr>
+              <td><strong>{{ formation.titre }}</strong><small>{{ formation.categories.join(', ') }}</small></td>
+              <td><span class="tag" [class.archivee]="formation.statut === 'ARCHIVEE'">{{ statuts[formation.statut] }}</span></td>
+              <td>{{ formation.prix | number:'1.2-2' }} TND</td><td>{{ formation.dateCreation | date:'dd/MM/yyyy' }}</td>
+              <td><div class="actions">
+                <a [routerLink]="['/formateur/formations', formation._id]">Consulter / gérer</a>
+                @if (formation.statut === 'SOUMISE') { <small>Validation en cours</small> }
+                @else { <button type="button" (click)="changerArchivage(formation)" [disabled]="charge()">{{ formation.statut === 'ARCHIVEE' ? 'Restaurer' : 'Archiver' }}</button> }
+              </div></td>
+            </tr>
+          } @empty { @if (!charge()) { <tr><td colspan="5" class="vide">Aucune formation pour ce statut.</td></tr> } }
+        </tbody>
+      </table>
+    </div>
+    <nav class="pagination" aria-label="Pages des formations">
+      <button type="button" (click)="charger(page() - 1)" [disabled]="charge() || page() <= 1">Précédente</button>
+      <span>Page {{ page() }} sur {{ pages() }}</span>
+      <button type="button" (click)="charger(page() + 1)" [disabled]="charge() || page() >= pages()">Suivante</button>
+    </nav>
+  </section>
+</main>

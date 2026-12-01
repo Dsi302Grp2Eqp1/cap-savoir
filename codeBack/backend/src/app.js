@@ -44,6 +44,7 @@ app.use('/api/formations', require('./routes/formations'));
 app.use('/api/catalogue', require('./routes/catalogue')); // US16
 app.use('/api/inscriptions', require('./routes/inscriptions')); // US17
 app.use('/api/modifications', require('./routes/modifications')); // US13
+app.use('/api/catalogue-formateur', require('./routes/catalogue-formateur')); // US15
 app.use('/api/fichiers', require('./routes/fichiers'));
 app.use('/api/paiements', require('./routes/paiements')); // US18
 app.use('/api/contenu', require('./routes/contenu'));     // US19

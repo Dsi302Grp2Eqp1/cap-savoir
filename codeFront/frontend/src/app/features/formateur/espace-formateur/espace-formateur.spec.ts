@@ -1,3 +1,4 @@
+import { ActivatedRoute, convertToParamMap } from '@angular/router';
 import { TestBed } from '@angular/core/testing';
 import { HttpErrorResponse } from '@angular/common/http';
 import { of, throwError } from 'rxjs';
@@ -61,6 +62,16 @@ describe('Espace formateur', () => {
     }).compileComponents();
   });
   afterEach(() => vi.unstubAllGlobals());
+
+  it('US15 : ouvre la formation sélectionnée depuis le catalogue personnel', async () => {
+    TestBed.configureTestingModule({ providers: [{ provide: ActivatedRoute, useValue: {
+      snapshot: { paramMap: convertToParamMap({ formationId: formation._id }) },
+    } }] });
+    const fixture = TestBed.createComponent(EspaceFormateur);
+    fixture.detectChanges();
+    await vi.waitFor(() => expect(fixture.componentInstance.selection()?._id).toBe(formation._id));
+    expect(service['obtenir']).toHaveBeenCalledWith(formation._id);
+  });
 
   it('permet de préparer une formation même quand la base reste non configurée', async () => {
     service['lister'].mockReturnValue(
