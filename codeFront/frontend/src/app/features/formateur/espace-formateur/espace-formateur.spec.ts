@@ -1,3 +1,4 @@
+import { ActivatedRoute, convertToParamMap } from '@angular/router';
 import { TestBed } from '@angular/core/testing';
 import { HttpErrorResponse } from '@angular/common/http';
 import { of, throwError } from 'rxjs';
@@ -8,7 +9,6 @@ import { RessourcesService } from '../ressources/services/ressources.service';
 import { FichiersService } from '../shared/services/fichiers.service';
 import { Formation } from '../formations/models/formation.model';
 import { Fichier } from '../shared/models/fichier.model';
-import { ActivatedRoute, convertToParamMap } from '@angular/router';
 
 const image: Fichier = {
   nom: 'image.png',
