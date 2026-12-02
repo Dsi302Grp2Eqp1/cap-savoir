@@ -35,3 +35,19 @@ test('déjà inscrit : 409', async (t) => {
 
   await assert.rejects(service.inscrire(apprenantId, formationId), { statut: 409 });
 });
+
+test('mes formations : triées de la plus récente à la plus ancienne, sans tri côté base', async (t) => {
+  const ancienne = { _id: new Types.ObjectId(), formationId: new Types.ObjectId(), statut: 'ACTIVE', dateInscription: new Date('2026-01-01') };
+  const recente = { _id: new Types.ObjectId(), formationId: new Types.ObjectId(), statut: 'EN_ATTENTE_PAIEMENT', dateInscription: new Date('2026-06-01') };
+  t.mock.method(Inscription, 'find', async () => [ancienne, recente]);
+  t.mock.method(Formation, 'find', () => ({
+    select: async () => [
+      { _id: ancienne.formationId, titre: 'Ancienne', prix: 10, chapitres: [] },
+      { _id: recente.formationId, titre: 'Récente', prix: 20, chapitres: [] },
+    ],
+  }));
+
+  const liste = await service.mesInscriptions(apprenantId);
+
+  assert.deepStrictEqual(liste.map((f) => f.titre), ['Récente', 'Ancienne']);
+});

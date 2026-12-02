@@ -92,7 +92,9 @@ async function mesInscriptions(apprenantId) {
   const inscriptions = await Inscription.find({
     apprenantId: apprenantId,
     statut: { $ne: 'ANNULEE' }
-  }).sort({ dateInscription: -1 });
+  });
+  // Tri en mémoire : Cosmos DB refuse un tri sur un champ sans index (dateInscription).
+  inscriptions.sort((a, b) => new Date(b.dateInscription) - new Date(a.dateInscription));
 
   const ids = [];
   for (let i = 0; i < inscriptions.length; i++) {
