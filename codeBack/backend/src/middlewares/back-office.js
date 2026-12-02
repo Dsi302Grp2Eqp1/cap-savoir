@@ -1,7 +1,7 @@
 const { utilisateurDepuisJeton } = require('./authentification');
 
 const COOKIE = 'capsavoir_bo';
-const DUREE_MS = 2 * 60 * 60 * 1000; // identique à la durée du jeton (2h)
+const DUREE_MS = 2 * 60 * 60 * 1000; 
 
 function lireCookie(req) {
   for (const morceau of (req.get('Cookie') || '').split(';')) {
@@ -11,8 +11,6 @@ function lireCookie(req) {
   return null;
 }
 
-// SameSite=Lax : le cookie suit l'arrivée depuis Angular (autre site), mais
-// n'est jamais envoyé avec un POST venant d'un autre site (accepter, refuser…).
 function ouvrirSession(req, res, jeton) {
   res.cookie(COOKIE, jeton, {
     httpOnly: true,
@@ -27,13 +25,13 @@ function fermerSession(res) {
   res.clearCookie(COOKIE, { path: '/backoffice' });
 }
 
-// Sans session agent valide, retour à la page de connexion du back-office.
+
 async function exigerAgent(req, res, next) {
   let utilisateur;
   try {
     utilisateur = await utilisateurDepuisJeton(lireCookie(req));
   } catch (err) {
-    if (err.statut !== 401) return next(err); // panne de base : page d'erreur
+    if (err.statut !== 401) return next(err); 
     utilisateur = null;
   }
   if (!utilisateur?.roles.includes('AGENT')) {

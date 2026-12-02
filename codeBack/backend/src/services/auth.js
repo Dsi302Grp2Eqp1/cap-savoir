@@ -49,12 +49,11 @@ async function inscrire(donnees) {
       prenom,
       email,
       motDePasse: await motDePasse.hacher(donnees.motDePasse),
-      roles: ['APPRENANT'], // les autres rôles sont attribués par un agent (US38)
+      roles: ['APPRENANT'], 
       dateCreation: new Date(),
     });
     return profilPublic(utilisateur);
   } catch (err) {
-    // Index unique sur email : la base refuse les doublons, même en cas d'envois simultanés.
     throw emailDejaUtilise(err);
   }
 }
@@ -63,12 +62,11 @@ function emailDejaUtilise(err) {
   return err?.code === 11000 ? new ErreurApi(409, 'Cet email est déjà utilisé.') : err;
 }
 
-// US02 : connexion. Le message d'erreur ne révèle pas le champ fautif.
+// US02 : connexion.
 async function connecter(donnees) {
   const email = typeof donnees.email === 'string' ? donnees.email.trim().toLowerCase() : '';
   const utilisateur = email ? await utilisateurs.trouverParEmailAvecMotDePasse(email) : null;
 
-  // La comparaison est faite même sans compte, pour un temps de réponse identique.
   const valide = await motDePasse.comparer(donnees.motDePasse, utilisateur?.motDePasse);
   if (!utilisateur || !valide) {
     throw new ErreurApi(401, MESSAGE_CONNEXION);
@@ -77,12 +75,12 @@ async function connecter(donnees) {
   return { jeton: jeton.signer(utilisateur), utilisateur: profilPublic(utilisateur) };
 }
 
-// US02 : déconnexion. Incrémenter la version invalide tous les jetons déjà émis.
+// US02 : deconnection
 async function deconnecter(utilisateur) {
   await utilisateurs.incrementerVersionJeton(utilisateur._id);
 }
 
-// US04 : modification du nom, du prénom et de l'email.
+// US04 : modification profil
 async function modifierProfil(utilisateur, donnees) {
   const champs = {
     nom: validerTexte(donnees.nom, 'Nom', 100),
@@ -96,9 +94,7 @@ async function modifierProfil(utilisateur, donnees) {
   }
 }
 
-// US04 : changement du mot de passe. Les autres sessions sont fermées et
-// une nouvelle session est renvoyée pour rester connecté sur cet appareil.
-// 400 et non 401 : le frontend déconnecte l'utilisateur sur un 401.
+// US04 : changement du mot de passe
 async function changerMotDePasse(utilisateur, donnees) {
   const compte = await utilisateurs.trouverParIdAvecMotDePasse(utilisateur._id);
   if (!(await motDePasse.comparer(donnees.motDePasseActuel, compte?.motDePasse))) {

@@ -8,12 +8,11 @@ const bcrypt = require('bcryptjs');
 const { Utilisateur } = require('../src/models');
 const app = require('../src/app');
 const { authentifier, exigerRole } = require('../src/middlewares/authentification');
-const erreurs = require('../src/middlewares/erreurs');
 
 // Petite application de test pour vérifier exigerRole sur une route protégée.
 const appRoles = express();
 appRoles.get('/agent', authentifier, exigerRole('AGENT'), (req, res) => res.json({ ok: true }));
-appRoles.use(erreurs);
+appRoles.use((err, req, res, next) => res.status(err.statut || 500).json({ erreur: err.message }));
 
 test('US01/02/03 : inscription, connexion, rôles et déconnexion', async (t) => {
   const sauvegarde = { ...process.env };

@@ -34,9 +34,6 @@ function verifierTexteUtf8(buffer) {
     throw new ErreurApi(400, 'Le texte doit être encodé en UTF-8.');
   }
 
-  // Un texte peut contenir des sauts de ligne et des tabulations,
-  // mais pas les caractères de contrôle d'un fichier binaire.
-  // Une ressource pédagogique doit contenir au moins un caractère non blanc.
   const caracteresInterdits = /[\x00-\x08\x0B\x0C\x0E-\x1F]/;
   if (!texte.trim() || caracteresInterdits.test(texte)) {
     throw new ErreurApi(400, 'Le texte doit contenir du contenu lisible, pas uniquement des espaces ou sauts de ligne.');
@@ -44,7 +41,6 @@ function verifierTexteUtf8(buffer) {
 }
 
 async function detecterFormat(buffer, type) {
-  // file-type utilise les modules ESM : on le charge avec import().
   const { fileTypeFromBuffer } = await import('file-type');
   let detection;
   try {
@@ -53,7 +49,6 @@ async function detecterFormat(buffer, type) {
     throw new ErreurApi(400, 'Fichier invalide ou incomplet.');
   }
 
-  // Le texte brut n'a pas de signature binaire reconnue par file-type.
   if (type === 'TEXTE' && !detection) {
     verifierTexteUtf8(buffer);
     detection = { mime: 'text/plain', ext: 'txt' };

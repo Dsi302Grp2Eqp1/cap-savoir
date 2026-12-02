@@ -1,6 +1,3 @@
-// US05 : stockage des CV des demandes formateur (PDF uniquement).
-// Les fichiers sont rangés dans UPLOAD_DIR/cv et ne sont jamais servis en accès
-// public : seul le back-office agent les lit (US06).
 const fs = require('node:fs/promises');
 const path = require('node:path');
 const { randomUUID } = require('node:crypto');
@@ -14,7 +11,6 @@ function dossier() {
   return path.resolve(racine, 'cv');
 }
 
-// Le type est vérifié sur le contenu (signature %PDF), pas sur l'extension.
 async function estPdf(buffer) {
   const { fileTypeFromBuffer } = await import('file-type');
   try {
@@ -24,7 +20,6 @@ async function estPdf(buffer) {
   }
 }
 
-// Renvoie le sous-document Fichier à enregistrer dans la demande.
 async function enregistrer(fichier) {
   if (!fichier?.buffer?.length) throw new ErreurApi(400, 'Le CV (PDF) est obligatoire.');
   if (fichier.buffer.length > TAILLE_MAX) throw new ErreurApi(413, 'CV trop volumineux (maximum 5 Mo).');
@@ -38,11 +33,10 @@ async function enregistrer(fichier) {
     nom: path.basename(fichier.originalname || 'cv.pdf').slice(0, 200),
     format: FORMAT,
     taille: fichier.buffer.length,
-    url: nomStocke, // nom du fichier dans UPLOAD_DIR/cv
+    url: nomStocke, 
   };
 }
 
-// Chemin absolu d'un CV enregistré ; refuse tout nom qui sortirait du dossier.
 function chemin(url) {
   const nom = path.basename(String(url));
   if (nom !== url) throw new ErreurApi(404, 'CV introuvable.');

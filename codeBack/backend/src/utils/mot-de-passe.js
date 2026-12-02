@@ -1,12 +1,9 @@
-// Hachage des mots de passe (US01). bcryptjs : pur JavaScript, sans compilation native.
 const bcrypt = require('bcryptjs');
 
 const COUT = 10;
 const LONGUEUR_MIN = 8;
-const LONGUEUR_MAX = 72; // limite de bcrypt
+const LONGUEUR_MAX = 72; 
 
-// Hachage factice : permet un temps de réponse identique quand l'email
-// n'existe pas, pour ne pas révéler quels comptes existent (US02).
 const HACHAGE_FACTICE = bcrypt.hashSync('capsavoir-hachage-factice', COUT);
 
 function estValide(motDePasse) {

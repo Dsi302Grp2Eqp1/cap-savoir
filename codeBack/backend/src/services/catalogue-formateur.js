@@ -21,8 +21,6 @@ async function lister(utilisateur, criteres = {}) {
   }
   const page = lireEntier(criteres.page, 1, 1000000);
   const limite = lireEntier(criteres.limite, 20, 50);
-  // Pagination pour accéder à toutes les formations, sans la limite de 100
-  // de la liste rapide de l'éditeur. Le propriétaire est toujours côté serveur.
   const liste = await repository.lister(utilisateur._id, criteres.statut, page, limite);
   const total = await repository.compter(utilisateur._id, criteres.statut);
   return { formations: liste, total, page, limite };
