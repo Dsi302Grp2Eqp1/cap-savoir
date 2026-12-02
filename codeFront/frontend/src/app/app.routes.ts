@@ -63,6 +63,11 @@ export const routes: Routes = [
       import('./features/apprenant/mes-formation/mes-formations').then((m) => m.MesFormations),
   },
   {
+    path: 'profil',
+    canActivate: [roleGuard('APPRENANT', 'FORMATEUR', 'AGENT')],
+    loadComponent: () => import('./features/auth/profil/profil').then((m) => m.Profil),
+  },
+  {
     path: 'agent',
     canActivate: [roleGuard('AGENT')],
     loadComponent: () =>

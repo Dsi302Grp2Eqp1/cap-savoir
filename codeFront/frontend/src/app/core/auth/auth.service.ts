@@ -8,7 +8,7 @@ import { ESPACES } from './espaces';
 
 const CLE_STOCKAGE = 'capsavoir.session';
 
-/** Session de l'utilisateur connecté (US01, US02, US03). */
+/** Session de l'utilisateur connecté (US01, US02, US03, US04). */
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly api = inject(ApiService);
@@ -58,6 +58,23 @@ export class AuthService {
     }
     this.terminerSession();
     await this.router.navigateByUrl('/connexion');
+  }
+
+  // US04 : le profil enregistré dans la session est mis à jour.
+  modifierProfil(donnees: Pick<Utilisateur, 'nom' | 'prenom' | 'email'>): Observable<Utilisateur> {
+    return this.api.patch<Utilisateur>('/api/auth/moi', donnees).pipe(
+      tap((utilisateur) => {
+        const session = this.session();
+        if (session) this.enregistrer({ ...session, utilisateur });
+      }),
+    );
+  }
+
+  // US04 : l'API ferme les autres sessions et renvoie une nouvelle session pour celle-ci.
+  changerMotDePasse(motDePasseActuel: string, nouveauMotDePasse: string): Observable<Session> {
+    return this.api
+      .put<Session>('/api/auth/moi/mot-de-passe', { motDePasseActuel, nouveauMotDePasse })
+      .pipe(tap((session) => this.enregistrer(session)));
   }
 
   /** Au démarrage : vérifie la session enregistrée et met les rôles à jour. */

@@ -1,6 +1,5 @@
 const service = require('../services/auth');
 
-// Express 5 transmet automatiquement les erreurs async au middleware erreurs.js.
 async function inscrire(req, res) {
   const utilisateur = await service.inscrire(req.body || {});
   res.status(201).json(utilisateur);
@@ -21,4 +20,14 @@ async function moi(req, res) {
   res.json(service.profilPublic(req.utilisateur));
 }
 
-module.exports = { inscrire, connecter, deconnecter, moi };
+// US04
+async function modifierProfil(req, res) {
+  res.json(await service.modifierProfil(req.utilisateur, req.body || {}));
+}
+
+// US04 : renvoie une nouvelle session ({ jeton, utilisateur }).
+async function changerMotDePasse(req, res) {
+  res.json(await service.changerMotDePasse(req.utilisateur, req.body || {}));
+}
+
+module.exports = { inscrire, connecter, deconnecter, moi, modifierProfil, changerMotDePasse };

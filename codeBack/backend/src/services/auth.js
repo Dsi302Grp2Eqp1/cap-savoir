@@ -5,6 +5,7 @@ const jeton = require('../utils/jeton');
 
 const FORMAT_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MESSAGE_CONNEXION = 'Email ou mot de passe incorrect.';
+const MESSAGE_MOT_DE_PASSE = `Mot de passe trop faible : au moins ${motDePasse.LONGUEUR_MIN} caractères, avec au moins une lettre et un chiffre.`;
 
 function validerTexte(valeur, champ, longueurMax) {
   if (typeof valeur !== 'string' || !valeur.trim() || valeur.trim().length > longueurMax) {
@@ -39,10 +40,7 @@ async function inscrire(donnees) {
   const prenom = validerTexte(donnees.prenom, 'Prénom', 100);
   const email = normaliserEmail(donnees.email);
   if (!motDePasse.estValide(donnees.motDePasse)) {
-    throw new ErreurApi(
-      400,
-      `Mot de passe trop faible : au moins ${motDePasse.LONGUEUR_MIN} caractères, avec au moins une lettre et un chiffre.`,
-    );
+    throw new ErreurApi(400, MESSAGE_MOT_DE_PASSE);
   }
 
   try {
@@ -57,11 +55,12 @@ async function inscrire(donnees) {
     return profilPublic(utilisateur);
   } catch (err) {
     // Index unique sur email : la base refuse les doublons, même en cas d'envois simultanés.
-    if (err?.code === 11000) {
-      throw new ErreurApi(409, 'Cet email est déjà utilisé.');
-    }
-    throw err;
+    throw emailDejaUtilise(err);
   }
+}
+
+function emailDejaUtilise(err) {
+  return err?.code === 11000 ? new ErreurApi(409, 'Cet email est déjà utilisé.') : err;
 }
 
 // US02 : connexion. Le message d'erreur ne révèle pas le champ fautif.
@@ -83,4 +82,43 @@ async function deconnecter(utilisateur) {
   await utilisateurs.incrementerVersionJeton(utilisateur._id);
 }
 
-module.exports = { inscrire, connecter, deconnecter, profilPublic };
+// US04 : modification du nom, du prénom et de l'email.
+async function modifierProfil(utilisateur, donnees) {
+  const champs = {
+    nom: validerTexte(donnees.nom, 'Nom', 100),
+    prenom: validerTexte(donnees.prenom, 'Prénom', 100),
+    email: normaliserEmail(donnees.email),
+  };
+  try {
+    return profilPublic(await utilisateurs.modifierProfil(utilisateur._id, champs));
+  } catch (err) {
+    throw emailDejaUtilise(err);
+  }
+}
+
+// US04 : changement du mot de passe. Les autres sessions sont fermées et
+// une nouvelle session est renvoyée pour rester connecté sur cet appareil.
+// 400 et non 401 : le frontend déconnecte l'utilisateur sur un 401.
+async function changerMotDePasse(utilisateur, donnees) {
+  const compte = await utilisateurs.trouverParIdAvecMotDePasse(utilisateur._id);
+  if (!(await motDePasse.comparer(donnees.motDePasseActuel, compte?.motDePasse))) {
+    throw new ErreurApi(400, 'Mot de passe actuel incorrect.');
+  }
+  if (!motDePasse.estValide(donnees.nouveauMotDePasse)) {
+    throw new ErreurApi(400, MESSAGE_MOT_DE_PASSE);
+  }
+  const misAJour = await utilisateurs.changerMotDePasse(
+    utilisateur._id,
+    await motDePasse.hacher(donnees.nouveauMotDePasse),
+  );
+  return { jeton: jeton.signer(misAJour), utilisateur: profilPublic(misAJour) };
+}
+
+module.exports = {
+  inscrire,
+  connecter,
+  deconnecter,
+  modifierProfil,
+  changerMotDePasse,
+  profilPublic,
+};
