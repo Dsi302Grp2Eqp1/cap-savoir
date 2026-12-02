@@ -10,26 +10,41 @@
     <a class="lien" routerLink="/apprenant/mes-formations">Retour à mes formations</a>
   } @else if (statut()?.paiement === 'CONFIRME') {
     <h2>Paiement confirmé</h2>
-    <p class="muted">Votre inscription est active.</p>
-    @if (formationId) {
-      <a class="lien" [routerLink]="['/apprenant/formation', formationId]">Accéder à la formation</a>
+    <p class="muted">
+      @if (titre()) {
+        Votre inscription à <strong>{{ titre() }}</strong> est active.
+      } @else {
+        Votre inscription est active.
+      }
+      Redirection vers votre formation…
+    </p>
+    @if (formationId()) {
+      <a class="lien" [routerLink]="['/apprenant/formation', formationId()]">Accéder à la formation</a>
     }
     <a class="lien" routerLink="/apprenant/mes-formations">Retour à mes formations</a>
   } @else if (statut()?.paiement === 'ECHOUE') {
     <h2>Paiement échoué</h2>
-    <p class="muted">Aucun accès n'a été accordé.</p>
-    @if (formationId) {
-      <a class="lien" [routerLink]="['/apprenant/paiement', formationId]">Payer à nouveau</a>
+    <p class="muted">
+      @if (titre()) {
+        Le paiement de <strong>{{ titre() }}</strong> a échoué.
+      }
+      Aucun accès n'a été accordé.
+    </p>
+    @if (formationId()) {
+      <a class="lien" [routerLink]="['/apprenant/paiement', formationId()]">Payer à nouveau</a>
     }
     <a class="lien" routerLink="/apprenant/mes-formations">Retour à mes formations</a>
   } @else {
     <h2>Paiement non finalisé</h2>
+    @if (titre()) {
+      <p class="muted">Formation : <strong>{{ titre() }}</strong></p>
+    }
     <p class="muted">
       Aucun accès n'est accordé tant que le paiement n'est pas confirmé. Si vous venez de payer,
       vérifiez à nouveau dans quelques secondes.
     </p>
-    @if (formationId) {
-      <a class="lien" [routerLink]="['/apprenant/paiement', formationId]">Payer à nouveau</a>
+    @if (formationId()) {
+      <a class="lien" [routerLink]="['/apprenant/paiement', formationId()]">Payer à nouveau</a>
     }
     <button class="bouton" type="button" (click)="verifier()">Vérifier à nouveau</button>
   }

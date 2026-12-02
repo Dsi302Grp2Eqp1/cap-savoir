@@ -9,6 +9,8 @@ export interface Checkout {
 export interface StatutPaiement {
   paiement: 'EN_ATTENTE' | 'CONFIRME' | 'ECHOUE';
   inscription: 'EN_ATTENTE_PAIEMENT' | 'ACTIVE' | 'ANNULEE';
+  formationId: string;
+  titre: string | null;
 }
 
 // US18 : le prix est lu par le serveur dans la formation, jamais envoyé par le navigateur.

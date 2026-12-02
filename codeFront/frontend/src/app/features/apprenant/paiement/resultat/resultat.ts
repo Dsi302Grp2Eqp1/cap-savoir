@@ -1,5 +1,5 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { messageErreur } from '../../../auth/erreur-api';
 import { PaiementService, StatutPaiement } from '../paiement.service';
@@ -11,13 +11,20 @@ import { PaiementService, StatutPaiement } from '../paiement.service';
   templateUrl: './resultat.html',
   styleUrl: './resultat.css',
 })
-export class Resultat implements OnInit {
+export class Resultat implements OnInit, OnDestroy {
   private readonly paiement = inject(PaiementService);
   private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private minuteur: ReturnType<typeof setTimeout> | undefined;
 
   readonly ref = this.route.snapshot.queryParamMap.get('ref') ?? '';
-  readonly formationId = sessionStorage.getItem('paiement.formationId') ?? '';
   readonly statut = signal<StatutPaiement | null>(null);
+  // La formation payée vient du serveur ; la valeur mémorisée avant la redirection vers
+  // la passerelle ne sert que de secours (erreur de lecture du statut, par exemple).
+  readonly formationId = computed(
+    () => this.statut()?.formationId ?? sessionStorage.getItem('paiement.formationId') ?? '',
+  );
+  readonly titre = computed(() => this.statut()?.titre ?? '');
   readonly erreur = signal('');
   readonly charge = signal(true);
 
@@ -30,11 +37,27 @@ export class Resultat implements OnInit {
     this.erreur.set('');
     this.charge.set(true);
     try {
-      this.statut.set(await firstValueFrom(this.paiement.lireStatut(this.ref)));
+      const statut = await firstValueFrom(this.paiement.lireStatut(this.ref));
+      this.statut.set(statut);
+      this.redirigerSiConfirme(statut);
     } catch (err) {
       this.erreur.set(messageErreur(err));
     } finally {
       this.charge.set(false);
     }
+  }
+
+  // Paiement confirmé : on laisse lire le message, puis l'apprenant arrive sur la formation payée.
+  private redirigerSiConfirme(statut: StatutPaiement) {
+    clearTimeout(this.minuteur);
+    if (statut.paiement !== 'CONFIRME') return;
+    this.minuteur = setTimeout(() => {
+      sessionStorage.removeItem('paiement.formationId');
+      void this.router.navigate(['/apprenant/formation', statut.formationId]);
+    }, 2000);
+  }
+
+  ngOnDestroy() {
+    clearTimeout(this.minuteur);
   }
 }

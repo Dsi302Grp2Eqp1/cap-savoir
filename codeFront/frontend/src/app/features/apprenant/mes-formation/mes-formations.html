@@ -25,6 +25,10 @@
           >
             {{ f.dernierChapitre ? 'Reprendre' : 'Commencer' }}
           </a>
+          <!-- US30/US31 : certificat -->
+          <a class="bouton" [routerLink]="['/apprenant/formation', f.formationId, 'certificat']">
+            Mon certificat
+          </a>
         } @else {
           <p class="attente">En attente de paiement</p>
           <a class="bouton" [routerLink]="['/apprenant/paiement', f.formationId]">Payer</a>
