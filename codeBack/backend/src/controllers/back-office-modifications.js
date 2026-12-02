@@ -1,4 +1,3 @@
-// Back-office agent : modifications de formations publiées (US14).
 const service = require('../services/modifications-agent');
 
 const CHAMPS = [
@@ -18,7 +17,6 @@ function texte(valeur) {
   return String(valeur);
 }
 
-// Compare la version publiée avec la version proposée, champ par champ.
 function construireDiff(formation, contenu) {
   const lignes = [];
   for (let i = 0; i < CHAMPS.length; i++) {

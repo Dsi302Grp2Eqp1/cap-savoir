@@ -1,4 +1,3 @@
-// Création et vérification des jetons JWT de session (US02).
 const jwt = require('jsonwebtoken');
 const ErreurApi = require('./erreur-api');
 
@@ -12,9 +11,6 @@ function secret() {
   return valeur;
 }
 
-// Le jeton contient l'identifiant et la version de session de l'utilisateur.
-// Les rôles ne sont pas copiés : ils sont relus en base à chaque requête,
-// ce qui applique immédiatement un changement de rôle (US38).
 function signer(utilisateur) {
   return jwt.sign(
     { v: utilisateur.versionJeton ?? 0 },

@@ -1,8 +1,4 @@
-// Parcours « devenir formateur » :
-//   US05 l'apprenant dépose sa demande (front-office, API JSON)
-//   US06 l'agent consulte les demandes (back-office EJS)
-//   US38 l'agent accepte ou refuse (back-office EJS)
-//   US07 l'utilisateur voit la décision et le motif (front-office, API JSON)
+//   US05 // US06 / US07 / US38 : dépôt et traitement des demandes de formateur.
 const mongoose = require('mongoose');
 const demandes = require('../repositories/demandes-formateur');
 const utilisateurs = require('../repositories/utilisateurs');
@@ -22,7 +18,6 @@ function verifierId(id) {
   if (!mongoose.isValidObjectId(id)) throw new ErreurApi(404, 'Demande introuvable.');
 }
 
-// Ce que le demandeur voit de sa demande (US07) : pas l'identifiant de l'agent.
 function vuePublique(demande) {
   return {
     _id: demande._id,
@@ -36,7 +31,6 @@ function vuePublique(demande) {
   };
 }
 
-// US05
 async function deposer(utilisateur, donnees, fichier) {
   if (utilisateur.roles.includes('FORMATEUR')) {
     throw new ErreurApi(409, 'Vous êtes déjà formateur.');
@@ -59,17 +53,15 @@ async function deposer(utilisateur, donnees, fichier) {
     });
     return vuePublique(demande);
   } catch (err) {
-    await stockageCv.supprimer(cv.url); // pas de fichier orphelin si l'insertion échoue
+    await stockageCv.supprimer(cv.url); 
     throw err;
   }
 }
 
-// US07
 async function mesDemandes(utilisateur) {
   return (await demandes.listerParDemandeur(utilisateur._id)).map(vuePublique);
 }
 
-// US06 : un statut inconnu revient à « toutes ».
 async function lister(statut) {
   return demandes.lister(STATUTS.includes(statut) ? statut : null);
 }
@@ -86,7 +78,6 @@ async function cheminCv(id) {
   return { chemin: stockageCv.chemin(demande.cv.url), nom: demande.cv.nom };
 }
 
-// US38 : une demande traitée ne peut pas l'être une deuxième fois.
 async function decider(id, agent, statut, commentaire) {
   verifierId(id);
   const demande = await demandes.enregistrerDecision(id, {
@@ -96,7 +87,7 @@ async function decider(id, agent, statut, commentaire) {
     dateDecision: new Date(),
   });
   if (!demande) {
-    await detail(id); // 404 si elle n'existe pas
+    await detail(id);
     throw new ErreurApi(409, 'Cette demande a déjà été traitée.');
   }
   return demande;
