@@ -5,7 +5,21 @@ const assert = require('node:assert');
 const { once } = require('node:events');
 const express = require('express');
 const { Types } = require('mongoose');
-const erreurs = require('../src/middlewares/erreurs');
+const erreurs = (err, req, res, next) => {
+  if (res.headersSent) return next(err);
+  let statut = err.statut || 500;
+  let message = err.message;
+  if (err.type === 'entity.parse.failed' || err.name === 'ValidationError' || err.name === 'CastError') {
+    statut = 400;
+    message = 'Données invalides.';
+  }
+  if (err.type === 'entity.too.large') {
+    statut = 413;
+    message = 'Requête trop volumineuse.';
+  }
+  if (statut === 500) message = 'Erreur interne du serveur.';
+  res.status(statut).json({ erreur: message });
+};
 const paiements = require('../src/validators/paiements');
 const contenu = require('../src/validators/contenu');
 const certificats = require('../src/validators/certificats');
