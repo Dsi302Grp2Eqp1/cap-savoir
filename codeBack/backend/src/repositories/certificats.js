@@ -45,11 +45,12 @@ function trouverApprenant(apprenantId) {
 }
 
 // « Mes certificats » : tous les certificats de l'apprenant, du plus récent au plus ancien.
-function listerParApprenant(apprenantId) {
-  return Certificat.find({ apprenantId })
-    .sort({ dateDelivrance: -1 })
+// Tri en mémoire : Cosmos DB refuse un tri sur dateDelivrance sans index adapté.
+async function listerParApprenant(apprenantId) {
+  const certificats = await Certificat.find({ apprenantId })
     .select('identifiantUnique formationId dateDelivrance codeQR')
     .lean();
+  return certificats.sort((a, b) => new Date(b.dateDelivrance) - new Date(a.dateDelivrance));
 }
 
 // Titres des formations, en une seule requête pour toute la liste.

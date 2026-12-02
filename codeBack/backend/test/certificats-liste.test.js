@@ -94,14 +94,14 @@ test('repository : certificats de l\'apprenant uniquement, du plus récent au pl
   const requete = {
     sort(tri) { appels.tri = tri; return this; },
     select(champs) { appels.champs = champs; return this; },
-    lean: async () => [certificatRecent],
+    lean: async () => [certificatAncien, certificatRecent],
   };
   const find = t.mock.method(Certificat, 'find', (filtre) => { appels.filtre = filtre; return requete; });
 
-  assert.deepStrictEqual(await repository.listerParApprenant(apprenantId), [certificatRecent]);
+  assert.deepStrictEqual(await repository.listerParApprenant(apprenantId), [certificatRecent, certificatAncien]);
   assert.strictEqual(find.mock.callCount(), 1);
   assert.deepStrictEqual(appels.filtre, { apprenantId });
-  assert.deepStrictEqual(appels.tri, { dateDelivrance: -1 });
+  assert.strictEqual(appels.tri, undefined); // pas de tri côté base (Cosmos DB)
   assert.strictEqual(appels.champs, 'identifiantUnique formationId dateDelivrance codeQR');
 });
 
