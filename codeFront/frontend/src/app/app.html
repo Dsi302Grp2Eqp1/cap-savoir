@@ -15,8 +15,10 @@
 
   <div class="header-right">
     <a routerLink="/catalogue" routerLinkActive="actif">Catalogue</a>
+    <a routerLink="/verifier" routerLinkActive="actif">Vérifier un certificat</a>
     @if (auth.aRole('APPRENANT')) {
       <a routerLink="/apprenant/mes-formations" routerLinkActive="actif">Mes formations</a>
+      <a routerLink="/apprenant/certificats" routerLinkActive="actif">Mes certificats</a>
       <a routerLink="/apprenant/dashboard" routerLinkActive="actif">Tableau de bord</a>
     }
     @if (auth.aRole('FORMATEUR')) {

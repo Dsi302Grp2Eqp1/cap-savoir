@@ -1,0 +1,46 @@
+<!-- Mes certificats : liste des certificats obtenus. -->
+<section class="page">
+  <span class="eyebrow">CERTIFICATS</span>
+  <h2>Mes certificats</h2>
+
+  @if (chargement()) {
+    <p class="muted">Chargement…</p>
+  } @else if (erreurChargement()) {
+    <p class="erreur" role="alert">{{ erreurChargement() }}</p>
+    <button type="button" class="bouton" (click)="charger()">Réessayer</button>
+  } @else if (certificats().length === 0) {
+    <div class="carte">
+      <h3>Aucun certificat pour le moment</h3>
+      <p class="muted">
+        Terminez tous les chapitres d'une formation et validez ses quiz pour obtenir votre certificat.
+      </p>
+      <a class="bouton" routerLink="/apprenant/mes-formations">Voir mes formations</a>
+    </div>
+  } @else {
+    @if (erreur()) {
+      <p class="erreur" role="alert">{{ erreur() }}</p>
+    }
+    @for (c of certificats(); track c.identifiant) {
+      <article class="carte">
+        <h3>{{ c.titre }}</h3>
+        <dl>
+          <dt>Identifiant</dt>
+          <dd class="identifiant">{{ c.identifiant }}</dd>
+          <dt>Date de délivrance</dt>
+          <dd>{{ c.dateDelivrance | date: 'dd/MM/yyyy' }}</dd>
+        </dl>
+        <div class="actions">
+          <button
+            type="button"
+            class="bouton"
+            [disabled]="enTelechargement() === c.identifiant"
+            (click)="telecharger(c)"
+          >
+            {{ enTelechargement() === c.identifiant ? 'Téléchargement…' : 'Télécharger le PDF' }}
+          </button>
+          <a class="lien" [routerLink]="['/verifier', c.identifiant]">Vérifier</a>
+        </div>
+      </article>
+    }
+  }
+</section>
