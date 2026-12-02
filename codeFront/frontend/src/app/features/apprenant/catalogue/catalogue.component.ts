@@ -96,6 +96,11 @@ export class CatalogueComponent implements OnInit {
     }
   }
 
+  // Seul un apprenant (ou un visiteur, renvoyé vers la connexion) peut s'inscrire.
+  peutSInscrire() {
+    return !this.auth.connecte() || this.auth.aRole('APPRENANT');
+  }
+
   sInscrire(formation: any) {
     this.message.set('');
 
@@ -107,10 +112,20 @@ export class CatalogueComponent implements OnInit {
     const id = formation._id || formation.id;
 
     this.inscriptionService.inscrire(id).subscribe({
-      next: () => {
-        this.router.navigate(['/apprenant/paiement', id]);
+      next: (inscription) => {
+        // Formation gratuite : l'accès est ouvert tout de suite, pas de paiement.
+        if (inscription?.statut === 'ACTIVE') {
+          this.router.navigate(['/apprenant/formation', id]);
+        } else {
+          this.router.navigate(['/apprenant/paiement', id]);
+        }
       },
       error: (err) => {
+        // Déjà inscrit : la suite (payer ou reprendre) est dans « Mes formations ».
+        if (err.status === 409) {
+          this.router.navigate(['/apprenant/mes-formations']);
+          return;
+        }
         const texte = err.error?.erreur || "Impossible de s'inscrire.";
         this.message.set(texte);
       },

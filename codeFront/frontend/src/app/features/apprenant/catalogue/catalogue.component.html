@@ -38,8 +38,10 @@
           <h3>{{ f.titre }}</h3>
           <p class="formateur">{{ f.formateur?.prenom }} {{ f.formateur?.nom }}</p>
           <p class="categories">{{ f.categories?.join(', ') }}</p>
-          <p class="prix">{{ f.prix }} DT</p>
-          <button type="button" (click)="sInscrire(f)">S'inscrire</button>
+          <p class="prix">{{ f.prix === 0 ? 'Gratuit' : f.prix + ' DT' }}</p>
+          @if (peutSInscrire()) {
+            <button type="button" (click)="sInscrire(f)">S'inscrire</button>
+          }
         </div>
       </div>
     }
