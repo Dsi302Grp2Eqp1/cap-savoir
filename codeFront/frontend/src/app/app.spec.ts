@@ -32,4 +32,18 @@ describe('App', () => {
     expect(texte).toContain('Se connecter');
     expect(texte).toContain('Créer un compte');
   });
+
+  it("met les liens de l'apprenant dans l'en-tête", async () => {
+    localStorage.setItem('capsavoir.session', JSON.stringify({
+      jeton: 'jeton',
+      utilisateur: { _id: '1', nom: 'Ben', prenom: 'Ali', email: 'a@b.tn', roles: ['APPRENANT'] },
+    }));
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+    const liens = [...(fixture.nativeElement as HTMLElement).querySelectorAll('header a')]
+      .map((a) => a.textContent?.trim());
+    expect(liens).toEqual(expect.arrayContaining(
+      ['Catalogue', 'Mes formations', 'Tableau de bord', 'Devenir formateur']));
+    expect(liens).not.toContain('Formations créées');
+  });
 });

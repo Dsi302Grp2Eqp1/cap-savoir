@@ -38,7 +38,7 @@ describe('Gardes de route (US03)', () => {
 
   it('autre rôle → redirection vers son propre espace', () => {
     ouvrirSession(['APPRENANT']);
-    expect(chemin(executer(roleGuard('AGENT')))).toBe('/apprenant');
+    expect(chemin(executer(roleGuard('AGENT')))).toBe('/catalogue');
   });
 
   it('pages connexion / inscription : un utilisateur connecté va à son espace', () => {

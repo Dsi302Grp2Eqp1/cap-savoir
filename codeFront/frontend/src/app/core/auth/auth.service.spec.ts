@@ -50,7 +50,7 @@ describe('AuthService (US02/US03)', () => {
     expect(auth.espaceParDefaut()).toBe('/connexion');
     await connecter();
     expect(auth.connecte()).toBe(true);
-    expect(auth.espaceParDefaut()).toBe('/apprenant');
+    expect(auth.espaceParDefaut()).toBe('/catalogue');
     expect(JSON.parse(localStorage.getItem('capsavoir.session')!).jeton).toBe('jeton-1');
   });
 
