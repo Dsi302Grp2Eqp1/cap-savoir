@@ -37,12 +37,11 @@ test('US21 : accès payé, lecture des fichiers et progression des chapitres', a
   }).toObject();
   const stock = new Inscription({
     apprenantId: apprenant._id, formationId: formation._id, statut: 'ACTIVE',
-    paiements: [{ montant: 10, moyen: 'stripe', statut: 'CONFIRME', datePaiement: new Date() }], chapitresConsultes: [],
+    paiements: [], chapitresConsultes: [], // formation gratuite : ACTIVE sans paiement
   }).toObject();
   let formationExiste = true;
   const trouver = filtre => {
     if (String(filtre.apprenantId) !== String(stock.apprenantId) || String(filtre.formationId) !== String(stock.formationId) || filtre.statut !== stock.statut) return null;
-    if (!stock.paiements.some(p => p.statut === filtre.paiements.$elemMatch.statut)) return null;
     return stock;
   };
   t.mock.method(Inscription, 'findOne', filtre => ({ lean: async () => trouver(filtre) }));
@@ -86,16 +85,13 @@ test('US21 : accès payé, lecture des fichiers et progression des chapitres', a
     return binaire ? reponse : reponse.json();
   }
 
-  await t.test('sans session, mauvais rôle, autre apprenant et paiement non confirmé : refus sans écriture', async () => {
+  await t.test('sans session, mauvais rôle, autre apprenant et inscription non active : refus sans écriture', async () => {
     await requete(undefined, { personne: null, statut: 401 });
     await requete(undefined, { personne: formateur, statut: 403 });
     await requete(undefined, { personne: autre, statut: 403 });
     stock.statut = 'EN_ATTENTE_PAIEMENT';
     await requete(undefined, { statut: 403 });
     stock.statut = 'ACTIVE';
-    stock.paiements[0].statut = 'ECHOUE';
-    await requete(undefined, { statut: 403 });
-    stock.paiements[0].statut = 'CONFIRME';
     assert.equal(ecritures.mock.callCount(), 0);
     assert.equal(lectureFormation.mock.callCount(), 0);
   });

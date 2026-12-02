@@ -1,12 +1,12 @@
 // US21 : toutes les lectures et écritures MongoDB sont regroupées ici.
 const { Formation, Inscription, Quiz } = require('../models');
 
+// ACTIVE = paiement confirmé, ou formation gratuite (aucun paiement) : même règle que l'US19.
 function filtreAcces(apprenantId, formationId) {
   return {
     apprenantId,
     formationId,
     statut: 'ACTIVE',
-    paiements: { $elemMatch: { statut: 'CONFIRME' } },
   };
 }
 
