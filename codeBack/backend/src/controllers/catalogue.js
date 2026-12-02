@@ -10,4 +10,12 @@ async function listerCategories(req, res) {
   res.json(categories);
 }
 
-module.exports = { rechercher, listerCategories };
+async function image(req, res) {
+  const fichier = await service.image(req.params.formationId);
+  res.set('X-Content-Type-Options', 'nosniff');
+  res.set('Cache-Control', 'public, max-age=3600');
+  res.type(fichier.metadata.format);
+  res.sendFile(fichier.chemin);
+}
+
+module.exports = { rechercher, listerCategories, image };
