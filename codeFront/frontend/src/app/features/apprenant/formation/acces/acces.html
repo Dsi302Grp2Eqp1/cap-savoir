@@ -7,7 +7,7 @@
   } @else if (erreur()) {
     <h2>Accès impossible</h2>
     <p class="erreur" role="alert">{{ erreur() }}</p>
-    <a class="lien" routerLink="/apprenant">Retour à mon espace</a>
+    <a class="lien" routerLink="/apprenant/mes-formations">Retour à mes formations</a>
   } @else if (contenu(); as c) {
     <h2>{{ c.titre }}</h2>
     @if (c.chapitres.length === 0) {
@@ -30,6 +30,6 @@
         </div>
       }
     }
-    <a class="lien" routerLink="/apprenant">Retour à mon espace</a>
+    <a class="lien" routerLink="/apprenant/mes-formations">Retour à mes formations</a>
   }
 </section>

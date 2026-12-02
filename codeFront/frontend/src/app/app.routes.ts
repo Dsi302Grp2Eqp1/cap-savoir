@@ -73,12 +73,8 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./features/espaces/espace-agent/espace-agent').then((m) => m.EspaceAgent),
   },
-  {
-    path: 'apprenant',
-    canActivate: [roleGuard('APPRENANT')],
-    loadComponent: () =>
-      import('./features/espaces/espace-apprenant/espace-apprenant').then((m) => m.EspaceApprenant),
-  },
+  // L'apprenant arrive sur le catalogue ; ses liens sont dans l'en-tête.
+  { path: 'apprenant', pathMatch: 'full', redirectTo: 'catalogue' },
   {
     path: 'apprenant/dashboard',
     canActivate: [roleGuard('APPRENANT')],

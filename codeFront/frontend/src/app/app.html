@@ -15,8 +15,14 @@
 
   <div class="header-right">
     <a routerLink="/catalogue" routerLinkActive="actif">Catalogue</a>
+    @if (auth.aRole('APPRENANT')) {
+      <a routerLink="/apprenant/mes-formations" routerLinkActive="actif">Mes formations</a>
+      <a routerLink="/apprenant/dashboard" routerLinkActive="actif">Tableau de bord</a>
+    }
     @if (auth.aRole('FORMATEUR')) {
-      <a routerLink="/formateur/catalogue" routerLinkActive="actif">Mes formations</a>
+      <a routerLink="/formateur/catalogue" routerLinkActive="actif">Formations créées</a>
+    } @else if (auth.aRole('APPRENANT')) {
+      <a routerLink="/apprenant/devenir-formateur" routerLinkActive="actif">Devenir formateur</a>
     }
     @if (auth.utilisateur(); as utilisateur) {
       <!-- US04 : le nom ouvre la page profil. -->

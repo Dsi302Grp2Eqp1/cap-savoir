@@ -5,7 +5,7 @@ import { Role } from './auth.model';
 export const ESPACES: { role: Role; chemin: string; libelle: string }[] = [
   { role: 'AGENT', chemin: '/agent', libelle: 'Espace agent' },
   { role: 'FORMATEUR', chemin: '/formateur', libelle: 'Espace formateur' },
-  { role: 'APPRENANT', chemin: '/apprenant', libelle: 'Espace apprenant' },
+  { role: 'APPRENANT', chemin: '/catalogue', libelle: 'Espace apprenant' },
 ];
 
 // Règles identiques à celles du backend (utils/mot-de-passe.js).
