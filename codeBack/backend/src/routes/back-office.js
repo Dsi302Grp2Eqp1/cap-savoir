@@ -24,6 +24,7 @@ router.use((req, res, next) => {
 router.get('/', (req, res) => res.redirect('/backoffice/demandes'));
 router.get('/connexion', controller.pageConnexion);
 router.post('/connexion', controller.connecter);
+router.post('/connexion/jeton', controller.connecterAvecJeton); // agent venant d'Angular
 
 // Agent connecté
 router.use(exigerAgent);

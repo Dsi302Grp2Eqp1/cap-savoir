@@ -11,10 +11,12 @@ function lireCookie(req) {
   return null;
 }
 
+// SameSite=Lax : le cookie suit l'arrivée depuis Angular (autre site), mais
+// n'est jamais envoyé avec un POST venant d'un autre site (accepter, refuser…).
 function ouvrirSession(req, res, jeton) {
   res.cookie(COOKIE, jeton, {
     httpOnly: true,
-    sameSite: 'strict',
+    sameSite: 'lax',
     secure: req.secure || req.get('X-Forwarded-Proto') === 'https',
     path: '/backoffice',
     maxAge: DUREE_MS,

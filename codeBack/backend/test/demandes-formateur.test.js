@@ -151,7 +151,7 @@ test('Demandes formateur : US05, US06, US38, US07', async (t) => {
       const ok = await page('POST', '/backoffice/connexion', { body: { email: agent.email, motDePasse: 'Agent123' }, statut: 302 });
       const setCookie = ok.reponse.headers.get('set-cookie');
       assert.match(setCookie, /HttpOnly/);
-      assert.match(setCookie, /SameSite=Strict/);
+      assert.match(setCookie, /SameSite=Lax/);
       cookie = setCookie.split(';')[0];
     });
 
@@ -210,6 +210,19 @@ test('Demandes formateur : US05, US06, US38, US07', async (t) => {
       assert.equal(reponse.headers.get('location'), '/backoffice/connexion');
       assert.equal(agent.versionJeton, 1, 'jeton invalidé côté serveur');
       await page('GET', '/backoffice/demandes', { statut: 302 });
+    });
+
+    await t.test("Back-office : agent venant d'Angular, sans nouvelle connexion", async () => {
+      cookie = '';
+      for (const refuse of [jeton.signer(sara), 'jeton-invalide', '']) {
+        const { reponse } = await page('POST', '/backoffice/connexion/jeton', { body: { jeton: refuse }, statut: 302 });
+        assert.equal(reponse.headers.get('location'), '/backoffice/connexion');
+        assert.equal(reponse.headers.get('set-cookie'), null);
+      }
+      const ok = await page('POST', '/backoffice/connexion/jeton', { body: { jeton: jeton.signer(agent) }, statut: 302 });
+      assert.equal(ok.reponse.headers.get('location'), '/backoffice/demandes');
+      cookie = ok.reponse.headers.get('set-cookie').split(';')[0];
+      await page('GET', '/backoffice/demandes');
     });
   } finally {
     serveur.close();
