@@ -1,0 +1,114 @@
+<div class="dashboard-wrapper">
+  <header class="dash-header">
+    <span class="eyebrow">ESPACE APPRENANT</span>
+    <h2>Mon tableau de bord</h2>
+    <p class="muted">Suivez votre progression et vos résultats quiz par formation.</p>
+  </header>
+
+  @if (charge()) {
+    <p class="loading" role="status">Chargement…</p>
+  } @else if (erreur()) {
+    <div class="notice error" role="alert">{{ erreur() }}</div>
+  } @else if (dashboard().length === 0) {
+    <div class="empty panel">
+      <span class="eyebrow">AUCUNE INSCRIPTION</span>
+      <h3>Rejoignez une formation pour commencer</h3>
+      <p>Votre progression et vos résultats apparaîtront ici après inscription.</p>
+    </div>
+  } @else {
+    <div class="formations-grid">
+      @for (f of dashboard(); track f.formationId) {
+        <article class="formation-card panel">
+          <!-- En-tête formation -->
+          <div class="card-header">
+            <h3>{{ f.formationTitre }}</h3>
+          </div>
+
+          <!-- Jauge progression chapitres -->
+          <div class="progression-section">
+            <div class="prog-row">
+              <span class="prog-label">Chapitres terminés</span>
+              <span class="prog-val">{{ f.progression.chapitresTermines }} / {{ f.progression.totalChapitres }}</span>
+            </div>
+            <div class="jauge">
+              <div class="jauge-remplie"
+                   [style.width.%]="f.progression.pourcentageChapitres">
+              </div>
+            </div>
+          </div>
+
+          <!-- Jauge progression quiz -->
+          <div class="progression-section">
+            <div class="prog-row">
+              <span class="prog-label">Quiz validés</span>
+              <span class="prog-val">{{ f.progression.quizValides }} / {{ f.progression.totalQuiz }}</span>
+            </div>
+            <div class="jauge">
+              <div class="jauge-remplie jauge-quiz"
+                   [style.width.%]="f.progression.pourcentageQuiz">
+              </div>
+            </div>
+          </div>
+
+          <!-- Tableau résultats quiz -->
+          @if (f.quiz.length > 0) {
+            <div class="quiz-results">
+              <span class="eyebrow">Quiz</span>
+              <table class="mini-table">
+                <thead>
+                  <tr>
+                    <th>Quiz</th>
+                    <th>Meilleur score</th>
+                    <th>Essais</th>
+                    <th>Statut</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (q of f.quiz; track q.quizId) {
+                    <tr>
+                      <td class="quiz-titre">{{ q.quizTitre }}</td>
+                      <td class="quiz-score">
+                        @if (q.meilleureScore !== null) {
+                          <span [class.score-ok]="q.valide" [class.score-ko]="!q.valide">
+                            {{ scoreLabel(q.meilleureScore) }}
+                          </span>
+                        } @else {
+                          <span class="score-na">—</span>
+                        }
+                      </td>
+                      <td class="quiz-essais">{{ q.nombreTentatives }}</td>
+                      <td>
+                        @if (q.nombreTentatives === 0) {
+                          <span class="badge badge-neutre">À passer</span>
+                        } @else if (q.valide) {
+                          <span class="badge badge-ok">✓ Validé</span>
+                        } @else {
+                          <span class="badge badge-ko">✗ Non validé</span>
+                        }
+                      </td>
+                      <td class="quiz-actions">
+                        <a [routerLink]="['/apprenant/quiz', q.quizId, 'passer']"
+                           class="lien-action">
+                          {{ q.nombreTentatives === 0 ? 'Passer →' : 'Repasser →' }}
+                        </a>
+                        @if (q.nombreTentatives > 0) {
+                          <a [routerLink]="['/apprenant/quiz', q.quizId, 'scores']"
+                             class="lien-action">
+                            Scores →
+                          </a>
+                        }
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          } @else {
+            <p class="muted small">Aucun quiz pour cette formation.</p>
+          }
+        </article>
+      }
+    </div>
+  }
+</div>

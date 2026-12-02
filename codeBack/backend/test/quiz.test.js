@@ -32,10 +32,18 @@ test('US22/23/24 : création, passage et correction des quiz', async (t) => {
   const formations = [brouillon, publiee];
   t.mock.method(Formation, 'findOne', async (f) =>
     formations.find((x) => memeId(x._id, f._id) && memeId(x.formateur._id, f['formateur._id'])) ?? null);
+  t.mock.method(Formation, 'find', async (f) => {
+    const ids = (f._id?.$in || []).map(String);
+    return formations.filter((x) => ids.includes(String(x._id)));
+  });
 
   const quiz = [];
   t.mock.method(Quiz, 'findOne', async (f) =>
     quiz.find((q) => memeId(q.chapitreId, f.chapitreId) && (!f.formationId || memeId(q.formationId, f.formationId))) ?? null);
+  t.mock.method(Quiz, 'find', async (f) => {
+    const ids = (f.formationId?.$in || []).map(String);
+    return quiz.filter((q) => ids.includes(String(q.formationId)));
+  });
   t.mock.method(Quiz, 'findById', async (id) => quiz.find((q) => memeId(q._id, id)) ?? null);
   t.mock.method(Quiz, 'create', async (donnees) => {
     const q = new Quiz(donnees);
@@ -49,14 +57,41 @@ test('US22/23/24 : création, passage et correction des quiz', async (t) => {
   });
 
   // Seul « inscrit » a une inscription ACTIVE à la formation brouillon (cas de test).
+  const inscriptions = [
+    {
+      _id: new Types.ObjectId(),
+      apprenantId: inscrit._id,
+      formationId: brouillon._id,
+      statut: 'ACTIVE',
+      chapitresConsultes: [
+        { chapitreId: brouillon.chapitres[0]._id, dateDerniereConsultation: new Date(), dateTerminaison: new Date() },
+      ],
+    },
+  ];
   t.mock.method(Inscription, 'findOne', async (f) =>
-    memeId(f.apprenantId, inscrit._id) && memeId(f.formationId, brouillon._id) && f.statut === 'ACTIVE'
-      ? { _id: new Types.ObjectId() } : null);
+    inscriptions.find((i) =>
+      memeId(i.apprenantId, f.apprenantId) && memeId(i.formationId, f.formationId) && i.statut === f.statut,
+    ) ?? null);
+  t.mock.method(Inscription, 'find', async (f) =>
+    inscriptions.filter((i) => memeId(i.apprenantId, f.apprenantId) && i.statut === f.statut));
 
   const tentatives = [];
   t.mock.method(Tentative, 'findOne', async (f) =>
     tentatives.filter((x) => memeId(x.apprenantId, f.apprenantId) && memeId(x.quizId, f.quizId))
       .sort((a, b) => b.numeroTentative - a.numeroTentative)[0] ?? null);
+  t.mock.method(Tentative, 'find', async (f) =>
+    tentatives
+      .filter((x) => memeId(x.apprenantId, f.apprenantId) && (!f.quizId || memeId(x.quizId, f.quizId)))
+      .map((x) => ({
+        _id: x._id,
+        apprenantId: x.apprenantId,
+        quizId: x.quizId,
+        numeroTentative: x.numeroTentative,
+        score: x.score,
+        valide: x.valide,
+        dateDebut: x.dateDebut,
+        dateFin: x.dateFin,
+      })));
   t.mock.method(Tentative, 'create', async (donnees) => {
     const x = new Tentative(donnees);
     await x.validate();
@@ -79,7 +114,7 @@ test('US22/23/24 : création, passage et correction des quiz', async (t) => {
 
   const contenuQuiz = {
     titre: ' Quiz 1 ', scoreMinimum: 50, questions: [
-      { enonce: 'Q1', points: 1, propositions: [{ texte: 'a', estCorrecte: true }, { texte: 'b', estCorrecte: false }] },
+      { enonce: 'Q1', points: 1, explication: 'Parce que a.', propositions: [{ texte: 'a', estCorrecte: true }, { texte: 'b', estCorrecte: false }] },
       { enonce: 'Q2', points: 3, propositions: [{ texte: 'c', estCorrecte: false }, { texte: 'd', estCorrecte: true }] },
     ],
   };
@@ -152,6 +187,46 @@ test('US22/23/24 : création, passage et correction des quiz', async (t) => {
       const r = await requete('GET', `/tentatives/${id}/resultat`, inscrit);
       assert.equal(r.tentative.score, 25);
       await requete('GET', `/tentatives/${id}/resultat`, nonInscrit, { statut: 403 });
+    });
+
+    await t.test('US25 : correction détaillée et explications réservées à l’apprenant', async () => {
+      const id = tentatives[0]._id;
+      const r = await requete('GET', `/tentatives/${id}/correction`, inscrit);
+      assert.equal(r.correction.length, 2);
+      assert.equal(r.correction[0].explication, 'Parce que a.');
+      assert.equal(r.correction[0].estCorrecte, true);
+      assert.equal(r.correction[1].estCorrecte, false);
+      assert.equal(r.correction[1].propositions[1].estCorrecte, true);
+      await requete('GET', `/tentatives/${id}/correction`, nonInscrit, { statut: 403 });
+    });
+
+    await t.test('US26 : historique des scores d’un quiz', async () => {
+      const r = await requete('GET', `/quiz/${cree._id}/scores`, inscrit);
+      assert.equal(r.quiz.titre, 'Quiz 1');
+      assert.deepEqual(
+        r.tentatives.map((x) => [x.numeroTentative, x.score, x.valide]),
+        [[1, 25, false], [2, 100, true]],
+      );
+      await requete('GET', `/quiz/${cree._id}/scores`, nonInscrit, { statut: 403 });
+    });
+
+    await t.test('US28 : tableau de bord résultats et progression', async () => {
+      const dash = await requete('GET', '/apprenant/dashboard', inscrit);
+      assert.equal(dash.length, 1);
+      assert.deepEqual(dash[0].progression, {
+        chapitresTermines: 1,
+        totalChapitres: 1,
+        pourcentageChapitres: 100,
+        quizValides: 1,
+        totalQuiz: 1,
+        pourcentageQuiz: 100,
+      });
+      assert.equal(dash[0].quiz[0].meilleureScore, 100);
+      assert.equal(dash[0].quiz[0].nombreTentatives, 2);
+      assert.equal(dash[0].quiz[0].valide, true);
+
+      const dashVide = await requete('GET', '/apprenant/dashboard', nonInscrit);
+      assert.deepEqual(dashVide, []);
     });
   } finally {
     serveur.close();

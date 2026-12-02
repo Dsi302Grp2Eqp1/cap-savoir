@@ -1,4 +1,4 @@
-// Contrôleur quiz — P4 (US22, US23, US24)
+// Contrôleur quiz — P4 (US22, US23, US24, US25, US26, US28)
 const service = require('../services/quiz');
 
 // US22 — Formateur : créer ou modifier le quiz d'un chapitre
@@ -46,10 +46,37 @@ async function obtenirResultat(req, res) {
   res.json(resultat);
 }
 
+// US25 — Apprenant : consulter corrections + explications d'une tentative
+async function obtenirCorrection(req, res) {
+  const correction = await service.obtenirCorrection(
+    req.utilisateur,
+    req.params.tentativeId,
+  );
+  res.json(correction);
+}
+
+// US26 — Apprenant : consulter ses scores (tentatives d'un quiz)
+async function listerTentativesApprenant(req, res) {
+  const result = await service.listerTentativesApprenant(
+    req.utilisateur,
+    req.params.quizId,
+  );
+  res.json(result);
+}
+
+// US28 — Apprenant : tableau de bord résultats + progression
+async function tableauDeBord(req, res) {
+  const dashboard = await service.tableauDeBord(req.utilisateur);
+  res.json(dashboard);
+}
+
 module.exports = {
   creerOuModifierQuiz,
   obtenirQuiz,
   obtenirQuizPassage,
   soumettreTentative,
   obtenirResultat,
+  obtenirCorrection,
+  listerTentativesApprenant,
+  tableauDeBord,
 };

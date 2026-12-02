@@ -38,6 +38,65 @@ export interface Tentative {
   dateFin: string;
 }
 
+// Correction d'une question (US25)
+export interface QuestionCorrigee {
+  questionId: string;
+  enonce: string;
+  explication: string | null;
+  points: number;
+  pointsObtenus: number;
+  estCorrecte: boolean;
+  propositionChoisieId: string | null;
+  propositions: Proposition[];
+}
+
+export interface Correction {
+  tentative: Tentative;
+  quiz: { _id: string; titre: string; scoreMinimum: number };
+  correction: QuestionCorrigee[];
+}
+
+// Liste des scores (US26)
+export interface ScoreTentative {
+  _id: string;
+  numeroTentative: number;
+  score: number;
+  valide: boolean;
+  dateDebut: string;
+  dateFin: string;
+}
+
+export interface ScoresQuiz {
+  quiz: { _id: string; titre: string; scoreMinimum: number };
+  tentatives: ScoreTentative[];
+}
+
+// Tableau de bord apprenant (US28)
+export interface StatQuiz {
+  quizId: string;
+  quizTitre: string;
+  chapitreId: string;
+  scoreMinimum: number;
+  meilleureScore: number | null;
+  valide: boolean;
+  nombreTentatives: number;
+  derniereDatePassage: string | null;
+}
+
+export interface FormationDashboard {
+  formationId: string;
+  formationTitre: string;
+  progression: {
+    chapitresTermines: number;
+    totalChapitres: number;
+    pourcentageChapitres: number;
+    quizValides: number;
+    totalQuiz: number;
+    pourcentageQuiz: number;
+  };
+  quiz: StatQuiz[];
+}
+
 // Formulaire de création quiz (US22)
 export interface PropositionFormulaire {
   texte: string;
