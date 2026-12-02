@@ -15,7 +15,7 @@ async function obtenirChapitre(utilisateur, formationId, chapitreId) {
   verifierIdentifiants(formationId, chapitreId);
   const inscription = await repository.trouverInscriptionPayee(utilisateur._id, formationId);
   if (!inscription) {
-    throw new ErreurApi(403, 'Accès refusé : inscription active et paiement confirmé requis.');
+    throw new ErreurApi(403, 'Accès refusé : inscription active requise.');
   }
   const formation = await repository.trouverFormation(formationId);
   if (!formation) {
