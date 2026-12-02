@@ -20,6 +20,9 @@ async function inscrire(apprenantId, formationId) {
     throw new ErreurApi(404, 'Formation introuvable.');
   }
 
+  // Une formation gratuite n'a pas de paiement : l'accès est ouvert tout de suite.
+  const statut = formation.prix === 0 ? 'ACTIVE' : 'EN_ATTENTE_PAIEMENT';
+
   const existante = await Inscription.findOne({ apprenantId: apprenantId, formationId: formationId });
 
   if (existante) {
@@ -27,7 +30,7 @@ async function inscrire(apprenantId, formationId) {
       throw new ErreurApi(409, 'Vous êtes déjà inscrit à cette formation.');
     }
 
-    existante.statut = 'EN_ATTENTE_PAIEMENT';
+    existante.statut = statut;
     existante.dateInscription = new Date();
     await existante.save();
     return existante;
@@ -37,7 +40,7 @@ async function inscrire(apprenantId, formationId) {
     apprenantId: apprenantId,
     formationId: formationId,
     dateInscription: new Date(),
-    statut: 'EN_ATTENTE_PAIEMENT',
+    statut: statut,
     paiements: [],
     chapitresConsultes: []
   });

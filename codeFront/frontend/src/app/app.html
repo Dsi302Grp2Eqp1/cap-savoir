@@ -14,6 +14,7 @@
   }
 
   <div class="header-right">
+    <a routerLink="/catalogue" routerLinkActive="actif">Catalogue</a>
     @if (auth.aRole('FORMATEUR')) {
       <a routerLink="/formateur/catalogue" routerLinkActive="actif">Mes formations</a>
     }
