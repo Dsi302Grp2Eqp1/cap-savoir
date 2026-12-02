@@ -11,6 +11,31 @@ export const routes: Routes = [
     canActivate: [roleGuard('APPRENANT')],
     loadComponent: () => import('./features/apprenant/formation/chapitre/chapitre-lecture').then(m => m.ChapitreLecture),
   },
+  // US30/US31 : certificat d'une formation.
+  {
+    path: 'apprenant/formation/:formationId/certificat',
+    canActivate: [roleGuard('APPRENANT')],
+    loadComponent: () =>
+      import('./features/apprenant/certificat/certificat').then((m) => m.CertificatPage),
+  },
+  // Mes certificats : liste de tous les certificats de l'apprenant.
+  {
+    path: 'apprenant/certificats',
+    canActivate: [roleGuard('APPRENANT')],
+    loadComponent: () =>
+      import('./features/apprenant/mes-certificats/mes-certificats').then((m) => m.MesCertificats),
+  },
+  // US32 : vérification publique (sans connexion).
+  {
+    path: 'verifier',
+    loadComponent: () =>
+      import('./features/public/verification/verification').then((m) => m.VerificationPage),
+  },
+  {
+    path: 'verifier/:identifiant',
+    loadComponent: () =>
+      import('./features/public/verification/verification').then((m) => m.VerificationPage),
+  },
   // US19 : contenu d'une formation payée (accès vérifié par le serveur).
   {
     path: 'apprenant/formation/:formationId',

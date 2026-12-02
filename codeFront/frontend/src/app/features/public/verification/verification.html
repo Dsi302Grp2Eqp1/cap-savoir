@@ -1,0 +1,33 @@
+<!-- US32 : page publique de vérification. -->
+<section class="carte">
+  <span class="eyebrow">VÉRIFICATION</span>
+  <h2>Vérifier un certificat</h2>
+
+  <form (submit)="$event.preventDefault(); soumettre(champ.value)">
+    <input #champ type="text" name="identifiant" placeholder="CS-XXXXXXXXXX"
+           [value]="identifiant()" maxlength="40" autocomplete="off" />
+    <button type="submit" class="bouton">Vérifier</button>
+  </form>
+
+  @if (charge()) {
+    <p class="muted" role="status">Vérification…</p>
+  } @else if (erreur()) {
+    <p class="erreur" role="alert">{{ erreur() }}</p>
+  } @else if (resultat(); as r) {
+    @if (r.valide) {
+      <div class="resultat valide" role="status">
+        <h3>✓ Certificat valide</h3>
+        <dl>
+          <dt>Apprenant</dt><dd>{{ r.apprenant }}</dd>
+          <dt>Formation</dt><dd>{{ r.formation }}</dd>
+          <dt>Date de délivrance</dt><dd>{{ r.dateDelivrance | date: 'dd/MM/yyyy' }}</dd>
+          <dt>Identifiant</dt><dd class="identifiant">{{ r.identifiant }}</dd>
+        </dl>
+      </div>
+    } @else {
+      <div class="resultat invalide" role="status">
+        <h3>✗ {{ r.message || 'Certificat invalide' }}</h3>
+      </div>
+    }
+  }
+</section>

@@ -1,0 +1,24 @@
+:host { display: block; padding: 24px 16px; }
+.page { max-width: 900px; margin: 0 auto; }
+.eyebrow { color: var(--couleur-principale); font-size: 11px; font-weight: 700; letter-spacing: 1.2px; }
+h2 { margin: 8px 0 6px; font-size: 24px; letter-spacing: -0.5px; }
+h3 { margin: 0 0 4px; font-size: 18px; }
+.carte {
+  background: var(--couleur-surface);
+  border: 1px solid var(--couleur-bordure);
+  border-radius: 12px; padding: 16px 20px; margin-top: 16px;
+}
+.muted { color: var(--couleur-secondaire); margin: 0 0 12px; font-size: 14px; }
+.erreur { color: var(--couleur-erreur); font-size: 14px; margin: 12px 0 0; }
+dl { margin: 12px 0; }
+dt { color: var(--couleur-secondaire); font-size: 12px; margin-top: 10px; }
+dd { margin: 2px 0 0; font-weight: 650; }
+.identifiant { font-family: monospace; letter-spacing: 1px; }
+.actions { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+.bouton {
+  display: inline-block; margin-top: 8px; padding: 8px 16px; border: 0;
+  border-radius: 8px; background: var(--couleur-principale); color: #fff;
+  font-weight: 650; text-decoration: none; cursor: pointer;
+}
+.bouton:disabled { opacity: 0.6; cursor: wait; }
+.lien { margin-top: 8px; color: var(--couleur-principale); font-weight: 650; }

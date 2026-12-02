@@ -1,0 +1,43 @@
+<!-- US30 + US31 : certificat d'une formation. -->
+<section class="carte">
+  <span class="eyebrow">CERTIFICAT</span>
+
+  @if (charge()) {
+    <h2>Chargement…</h2>
+  } @else if (certificat(); as c) {
+    <h2>Félicitations 🎉</h2>
+    <p class="muted">Vous avez terminé tous les chapitres et validé tous les quiz.</p>
+
+    <dl>
+      <dt>Identifiant</dt>
+      <dd class="identifiant">{{ c.identifiant }}</dd>
+      <dt>Date de délivrance</dt>
+      <dd>{{ c.dateDelivrance | date: 'dd/MM/yyyy' }}</dd>
+    </dl>
+
+    @if (erreur()) {
+      <p class="erreur" role="alert">{{ erreur() }}</p>
+    }
+
+    <button type="button" class="bouton" [disabled]="telechargement()" (click)="telecharger()">
+      {{ telechargement() ? 'Téléchargement…' : 'Télécharger le PDF' }}
+    </button>
+    <a class="lien" [href]="c.lienVerification" target="_blank" rel="noopener">
+      Page de vérification publique
+    </a>
+  } @else {
+    <h2>Certificat non disponible</h2>
+    <p class="erreur" role="alert">{{ erreur() }}</p>
+    @if (manques().length > 0) {
+      <p class="muted">Il vous reste à faire :</p>
+      <ul>
+        @for (m of manques(); track m) {
+          <li>{{ m }}</li>
+        }
+      </ul>
+    }
+    <button type="button" class="bouton" (click)="charger()">Revérifier</button>
+  }
+
+  <a class="lien" routerLink="/apprenant/mes-formations">Retour à mes formations</a>
+</section>

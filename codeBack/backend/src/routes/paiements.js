@@ -1,5 +1,6 @@
 const express = require('express');
 const controller = require('../controllers/paiements');
+const validators = require('../validators/paiements');
 const { authentifier, exigerRole } = require('../middlewares/authentification');
 
 const router = express.Router();
@@ -9,7 +10,7 @@ const router = express.Router();
 // avant express.json() (Stripe signe le corps brut).
 router.use(authentifier, exigerRole('APPRENANT'));
 
-router.post('/checkout', controller.checkout);           // US18
-router.get('/:paiementId/statut', controller.statut);    // US18
+router.post('/checkout', validators.checkout, controller.checkout);           // US18
+router.get('/:paiementId/statut', validators.statut, controller.statut);    // US18
 
 module.exports = router;
