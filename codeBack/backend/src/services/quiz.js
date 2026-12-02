@@ -1,6 +1,9 @@
 // US22 : création/modification de quiz par un formateur.
 // US23 : passage d'un quiz par un apprenant (nouvelle tentative numérotée).
 // US24 : correction automatique + enregistrement du score.
+// US25 : consultation des corrections et explications.
+// US26 : consultation de l'historique des scores.
+// US28 : tableau de bord résultats et progression de l'apprenant.
 const { isObjectIdOrHexString } = require('mongoose');
 const { Quiz, Tentative, Formation, Inscription } = require('../models');
 const ErreurApi = require('../utils/erreur-api');
@@ -223,10 +226,19 @@ async function soumettreTentative(utilisateur, quizId, donnees) {
   return { tentative, quiz };
 }
 
+async function obtenirTentativeApprenant(utilisateur, tentativeId, projection) {
+  verifierIdentifiant(tentativeId);
+  const tentative = await Tentative.findById(tentativeId, projection);
+  if (!tentative) throw new ErreurApi(404, 'Tentative introuvable.');
+  if (tentative.apprenantId.toString() !== utilisateur._id.toString()) {
+    throw new ErreurApi(403, 'Accès non autorisé.');
+  }
+  return tentative;
+}
+
 // US24 : Obtenir le résultat d'une tentative
 async function obtenirResultat(utilisateur, tentativeId) {
-  verifierIdentifiant(tentativeId);
-  const tentative = await Tentative.findById(tentativeId, {
+  const tentative = await obtenirTentativeApprenant(utilisateur, tentativeId, {
     score: 1,
     valide: 1,
     numeroTentative: 1,
@@ -235,15 +247,176 @@ async function obtenirResultat(utilisateur, tentativeId) {
     dateDebut: 1,
     dateFin: 1,
   });
-  if (!tentative) throw new ErreurApi(404, 'Tentative introuvable.');
-  if (tentative.apprenantId.toString() !== utilisateur._id.toString()) {
-    throw new ErreurApi(403, 'Accès non autorisé.');
-  }
 
   const quiz = await Quiz.findById(tentative.quizId, { titre: 1, scoreMinimum: 1 });
   if (!quiz) throw new ErreurApi(404, 'Quiz introuvable.');
 
   return { tentative, quiz };
+}
+
+// US25 : Consulter les corrections et explications d'une tentative
+async function obtenirCorrection(utilisateur, tentativeId) {
+  const tentative = await obtenirTentativeApprenant(utilisateur, tentativeId);
+
+  const quiz = await Quiz.findById(tentative.quizId);
+  if (!quiz) throw new ErreurApi(404, 'Quiz introuvable.');
+
+  const correction = quiz.questions.map((question) => {
+    const reponse = tentative.reponses.find(
+      (r) => r.questionId.toString() === question._id.toString(),
+    );
+    return {
+      questionId: question._id,
+      enonce: question.enonce,
+      explication: question.explication || null,
+      points: question.points,
+      pointsObtenus: reponse ? reponse.pointsObtenus : 0,
+      estCorrecte: reponse ? reponse.estCorrecte : false,
+      propositionChoisieId: reponse?.propositionId || null,
+      propositions: question.propositions.map((p) => ({
+        _id: p._id,
+        texte: p.texte,
+        estCorrecte: p.estCorrecte,
+      })),
+    };
+  });
+
+  return {
+    tentative: {
+      _id: tentative._id,
+      numeroTentative: tentative.numeroTentative,
+      score: tentative.score,
+      valide: tentative.valide,
+      dateDebut: tentative.dateDebut,
+      dateFin: tentative.dateFin,
+    },
+    quiz: {
+      _id: quiz._id,
+      titre: quiz.titre,
+      scoreMinimum: quiz.scoreMinimum,
+    },
+    correction,
+  };
+}
+
+// US26 : Consulter les scores de ses tentatives sur un quiz
+async function listerTentativesApprenant(utilisateur, quizId) {
+  verifierIdentifiant(quizId);
+  const quiz = await Quiz.findById(quizId, { titre: 1, scoreMinimum: 1, formationId: 1 });
+  if (!quiz) throw new ErreurApi(404, 'Quiz introuvable.');
+  await verifierInscriptionActive(utilisateur, quiz.formationId);
+
+  const tentatives = await Tentative.find(
+    { apprenantId: utilisateur._id, quizId },
+    { reponses: 0 },
+  );
+  const tentativesTriees = [...tentatives].sort(
+    (a, b) => a.numeroTentative - b.numeroTentative,
+  );
+
+  return {
+    quiz: {
+      _id: quiz._id,
+      titre: quiz.titre,
+      scoreMinimum: quiz.scoreMinimum,
+    },
+    tentatives: tentativesTriees,
+  };
+}
+
+// US28 : Tableau de bord apprenant (scores + progression par formation)
+async function tableauDeBord(utilisateur) {
+  const inscriptions = await Inscription.find(
+    { apprenantId: utilisateur._id, statut: 'ACTIVE' },
+    { formationId: 1, chapitresConsultes: 1 },
+  );
+
+  const formationIds = inscriptions.map((i) => i.formationId);
+  if (formationIds.length === 0) return [];
+
+  const [formations, quizList, tentatives] = await Promise.all([
+    Formation.find(
+      { _id: { $in: formationIds } },
+      { titre: 1, 'chapitres._id': 1, 'chapitres.titre': 1 },
+    ),
+    Quiz.find(
+      { formationId: { $in: formationIds } },
+      { titre: 1, formationId: 1, chapitreId: 1, scoreMinimum: 1 },
+    ),
+    Tentative.find(
+      { apprenantId: utilisateur._id },
+      { quizId: 1, score: 1, valide: 1, dateFin: 1, numeroTentative: 1 },
+    ),
+  ]);
+
+  const tentativesMap = new Map();
+  for (const t of tentatives) {
+    const cle = t.quizId.toString();
+    const existant = tentativesMap.get(cle);
+    if (!existant) {
+      tentativesMap.set(cle, {
+        meilleureScore: t.score,
+        valide: Boolean(t.valide),
+        nombreTentatives: 1,
+        derniereDatePassage: t.dateFin,
+      });
+    } else {
+      existant.nombreTentatives += 1;
+      if (typeof t.score === 'number' && (existant.meilleureScore === null || t.score > existant.meilleureScore)) {
+        existant.meilleureScore = t.score;
+      }
+      existant.valide = existant.valide || Boolean(t.valide);
+      if (t.dateFin && (!existant.derniereDatePassage || t.dateFin > existant.derniereDatePassage)) {
+        existant.derniereDatePassage = t.dateFin;
+      }
+    }
+  }
+
+  return formations.map((formation) => {
+    const inscription = inscriptions.find(
+      (i) => i.formationId.toString() === formation._id.toString(),
+    );
+    const chapitresTermines = inscription
+      ? (inscription.chapitresConsultes || []).filter((c) => Boolean(c.dateTerminaison)).length
+      : 0;
+    const totalChapitres = (formation.chapitres || []).length;
+
+    const quizFormation = quizList.filter(
+      (q) => q.formationId.toString() === formation._id.toString(),
+    );
+
+    const quizStats = quizFormation.map((quiz) => {
+      const stat = tentativesMap.get(quiz._id.toString());
+      return {
+        quizId: quiz._id,
+        quizTitre: quiz.titre,
+        chapitreId: quiz.chapitreId,
+        scoreMinimum: quiz.scoreMinimum,
+        meilleureScore: stat ? stat.meilleureScore : null,
+        valide: stat ? stat.valide : false,
+        nombreTentatives: stat ? stat.nombreTentatives : 0,
+        derniereDatePassage: stat ? stat.derniereDatePassage : null,
+      };
+    });
+
+    const quizValides = quizStats.filter((q) => q.valide).length;
+    const totalQuiz = quizStats.length;
+
+    return {
+      formationId: formation._id,
+      formationTitre: formation.titre,
+      progression: {
+        chapitresTermines,
+        totalChapitres,
+        pourcentageChapitres:
+          totalChapitres > 0 ? Math.round((chapitresTermines / totalChapitres) * 100) : 0,
+        quizValides,
+        totalQuiz,
+        pourcentageQuiz: totalQuiz > 0 ? Math.round((quizValides / totalQuiz) * 100) : 0,
+      },
+      quiz: quizStats,
+    };
+  });
 }
 
 module.exports = {
@@ -252,4 +425,7 @@ module.exports = {
   obtenirQuizPassage,
   soumettreTentative,
   obtenirResultat,
+  obtenirCorrection,
+  listerTentativesApprenant,
+  tableauDeBord,
 };

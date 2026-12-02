@@ -1,0 +1,67 @@
+@if (charge()) {
+  <div class="center"><p class="loading" role="status">Chargement…</p></div>
+} @else if (erreur()) {
+  <div class="notice error" role="alert">{{ erreur() }}</div>
+} @else if (data(); as d) {
+  <div class="scores-wrapper">
+    <header class="page-header">
+      <div>
+        <span class="eyebrow">MES SCORES</span>
+        <h2>{{ d.quiz.titre }}</h2>
+        <p class="muted">Score minimum requis : <strong>{{ d.quiz.scoreMinimum }}%</strong></p>
+      </div>
+      <a [routerLink]="['/apprenant/quiz', quizId, 'passer']" class="btn-primary">
+        🔄 Repasser le quiz
+      </a>
+    </header>
+
+    @if (d.tentatives.length === 0) {
+      <div class="empty panel">
+        <p>Vous n'avez pas encore passé ce quiz.</p>
+        <a [routerLink]="['/apprenant/quiz', quizId, 'passer']">Passer le quiz →</a>
+      </div>
+    } @else {
+      <table class="scores-table">
+        <thead>
+          <tr>
+            <th>Tentative</th>
+            <th>Date</th>
+            <th>Score</th>
+            <th>Résultat</th>
+            <th>Correction</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (t of d.tentatives; track t._id) {
+            <tr>
+              <td class="num">n°{{ t.numeroTentative }}</td>
+              <td>{{ t.dateFin | date: 'dd/MM/yyyy HH:mm' }}</td>
+              <td>
+                <div class="score-cell">
+                  <div class="score-bar">
+                    <div class="score-fill" [style.width.%]="t.score"
+                         [class.valide]="t.valide"></div>
+                  </div>
+                  <span class="score-pct">{{ t.score }}%</span>
+                </div>
+              </td>
+              <td>
+                <span class="badge" [class.badge-ok]="t.valide" [class.badge-ko]="!t.valide">
+                  {{ t.valide ? '✓ Validé' : '✗ Non validé' }}
+                </span>
+              </td>
+              <td>
+                <a [routerLink]="['/apprenant/quiz', quizId, 'resultat', t._id]"
+                   class="lien-correction">Voir →</a>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+
+    <div class="nav-links">
+      <a routerLink="/apprenant/dashboard">← Tableau de bord</a>
+    </div>
+  </div>
+}

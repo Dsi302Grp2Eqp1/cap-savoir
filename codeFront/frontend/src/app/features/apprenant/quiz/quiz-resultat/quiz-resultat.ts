@@ -1,15 +1,18 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import { QuizService } from '../services/quiz.service';
-import { Tentative } from '../models/quiz.model';
+import { Correction } from '../models/quiz.model';
 
 /**
- * US24 — Résultat immédiat après soumission du quiz.
+ * US24 — Résultat immédiat après soumission.
+ * US25 — Corrections détaillées + explications.
+ * US26 — Lien vers l'historique des scores.
  */
 @Component({
   selector: 'app-quiz-resultat',
+  imports: [RouterLink],
   templateUrl: './quiz-resultat.html',
   styleUrl: './quiz-resultat.css',
 })
@@ -20,9 +23,10 @@ export class QuizResultat implements OnInit {
 
   tentativeId = '';
   quizId = '';
-  resultat = signal<{ tentative: Tentative; quiz: { _id: string; titre: string; scoreMinimum: number } } | null>(null);
+  correction = signal<Correction | null>(null);
   charge = signal(true);
   erreur = signal('');
+  afficherCorrections = signal(false);
 
   ngOnInit() {
     this.tentativeId = this.route.snapshot.params['tentativeId'];
@@ -32,8 +36,8 @@ export class QuizResultat implements OnInit {
 
   private async charger() {
     try {
-      const data = await firstValueFrom(this.quizService.obtenirResultat(this.tentativeId));
-      this.resultat.set(data);
+      const data = await firstValueFrom(this.quizService.obtenirCorrection(this.tentativeId));
+      this.correction.set(data);
     } catch (err) {
       this.erreur.set(
         err instanceof HttpErrorResponse
@@ -47,9 +51,5 @@ export class QuizResultat implements OnInit {
 
   repasser() {
     void this.router.navigate(['/apprenant/quiz', this.quizId, 'passer']);
-  }
-
-  retourEspace() {
-    void this.router.navigate(['/apprenant']);
   }
 }

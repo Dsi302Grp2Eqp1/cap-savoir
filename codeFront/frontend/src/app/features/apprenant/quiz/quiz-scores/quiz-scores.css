@@ -1,0 +1,43 @@
+/* Quiz Scores — US26 */
+.scores-wrapper { max-width: 760px; margin: 0 auto; padding: 24px 16px; }
+.page-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 28px; gap: 16px; }
+.page-header h2 { margin: 4px 0 6px; font-size: 22px; }
+
+.scores-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.scores-table th {
+  text-align: left; padding: 10px 12px; font-size: 12px; font-weight: 700;
+  color: var(--couleur-secondaire); border-bottom: 2px solid var(--couleur-bordure);
+  text-transform: uppercase; letter-spacing: .05em;
+}
+.scores-table td { padding: 12px; border-bottom: 1px solid var(--couleur-bordure); }
+.scores-table tr:last-child td { border-bottom: none; }
+.num { font-weight: 700; color: var(--couleur-principale); }
+
+.score-cell { display: flex; align-items: center; gap: 10px; }
+.score-bar {
+  background: var(--couleur-lavande); border-radius: 4px; height: 8px; width: 120px;
+  overflow: hidden; flex-shrink: 0;
+}
+.score-pct { white-space: nowrap; font-size: 13px; font-weight: 600; }
+.score-fill { height: 100%; background: var(--couleur-erreur); border-radius: 4px; transition: width .3s; }
+.score-fill.valide { background: var(--couleur-succes); }
+
+.badge { font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 20px; }
+.badge-ok { background: #d1fae5; color: var(--couleur-succes); }
+.badge-ko { background: #fee2e2; color: var(--couleur-erreur); }
+
+.lien-correction { color: var(--couleur-principale); font-weight: 600; text-decoration: none; font-size: 13px; }
+.nav-links { margin-top: 24px; }
+.nav-links a { color: var(--couleur-secondaire); text-decoration: none; font-size: 14px; }
+
+.btn-primary {
+  display: inline-block; padding: 10px 20px; border-radius: 7px; font-weight: 600;
+  font-size: 14px; background: var(--couleur-principale); color: #fff; text-decoration: none;
+}
+.empty { padding: 32px; text-align: center; color: var(--couleur-secondaire); }
+.center { text-align: center; padding: 48px; }
+.loading { color: var(--couleur-secondaire); font-style: italic; }
+.muted { color: var(--couleur-secondaire); font-size: 14px; }
+.eyebrow { font-size: 11px; font-weight: 700; letter-spacing: .08em; color: var(--couleur-principale); text-transform: uppercase; }
+.notice { padding: 12px 16px; border-radius: 7px; margin-bottom: 16px; font-size: 14px; }
+.notice.error { background: #fef2f2; color: var(--couleur-erreur); border: 1px solid #fecaca; }

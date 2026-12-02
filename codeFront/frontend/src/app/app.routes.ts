@@ -75,6 +75,12 @@ export const routes: Routes = [
       import('./features/espaces/espace-apprenant/espace-apprenant').then((m) => m.EspaceApprenant),
   },
   {
+    path: 'apprenant/dashboard',
+    canActivate: [roleGuard('APPRENANT')],
+    loadComponent: () =>
+      import('./features/apprenant/dashboard/dashboard').then((m) => m.Dashboard),
+  },
+  {
     path: 'apprenant/quiz/:quizId/passer',
     canActivate: [roleGuard('APPRENANT')],
     loadComponent: () =>
@@ -85,6 +91,12 @@ export const routes: Routes = [
     canActivate: [roleGuard('APPRENANT')],
     loadComponent: () =>
       import('./features/apprenant/quiz/quiz-resultat/quiz-resultat').then((m) => m.QuizResultat),
+  },
+  {
+    path: 'apprenant/quiz/:quizId/scores',
+    canActivate: [roleGuard('APPRENANT')],
+    loadComponent: () =>
+      import('./features/apprenant/quiz/quiz-scores/quiz-scores').then((m) => m.QuizScores),
   },
   {
     path: 'formateur/catalogue',

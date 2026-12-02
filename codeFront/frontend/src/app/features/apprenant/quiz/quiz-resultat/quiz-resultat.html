@@ -2,26 +2,26 @@
   <div class="center"><p class="loading" role="status">Chargement…</p></div>
 } @else if (erreur()) {
   <div class="notice error" role="alert">{{ erreur() }}</div>
-} @else if (resultat(); as r) {
+} @else if (correction(); as c) {
   <div class="resultat-wrapper">
 
     <!-- Score principal (US24) -->
-    <div class="score-card" [class.valide]="r.tentative.valide" [class.echoue]="!r.tentative.valide">
+    <div class="score-card" [class.valide]="c.tentative.valide" [class.echoue]="!c.tentative.valide">
       <div class="score-cercle">
-        <span class="score-valeur">{{ r.tentative.score }}%</span>
+        <span class="score-valeur">{{ c.tentative.score }}%</span>
         <span class="score-label">Score</span>
       </div>
       <div class="score-info">
-        <h2>{{ r.tentative.valide ? '🎉 Quiz validé !' : '📝 Quiz non validé' }}</h2>
+        <h2>{{ c.tentative.valide ? '🎉 Quiz validé !' : '📝 Quiz non validé' }}</h2>
         <p class="muted">
-          {{ r.quiz.titre }} · Tentative n°{{ r.tentative.numeroTentative }}
+          {{ c.quiz.titre }} · Tentative n°{{ c.tentative.numeroTentative }}
         </p>
         <p class="muted">
-          Score minimum requis : <strong>{{ r.quiz.scoreMinimum }}%</strong>
+          Score minimum requis : <strong>{{ c.quiz.scoreMinimum }}%</strong>
         </p>
-        @if (!r.tentative.valide) {
+        @if (!c.tentative.valide) {
           <p class="conseil">
-            Vous n'avez pas atteint le score minimum de réussite. Vous pouvez repasser le quiz pour améliorer votre note.
+            Vous n'avez pas encore atteint le score minimum. Vous pouvez repasser ce quiz.
           </p>
         } @else {
           <p class="succes-msg">
@@ -33,10 +33,53 @@
 
     <!-- Actions -->
     <div class="actions">
-      <button type="button" (click)="repasser()">🔄 Repasser le quiz</button>
-      <button type="button" class="btn-ghost" (click)="retourEspace()">
-        🏠 Mon espace
+      <button type="button" class="btn-ghost" (click)="afficherCorrections.set(!afficherCorrections())">
+        {{ afficherCorrections() ? 'Masquer les corrections' : '📖 Voir les corrections' }}
       </button>
+      <button type="button" (click)="repasser()">🔄 Repasser le quiz</button>
+      <a [routerLink]="['/apprenant/quiz', quizId, 'scores']" class="btn-link">
+        📊 Voir tous mes scores
+      </a>
+      <a routerLink="/apprenant/dashboard" class="btn-link">
+        🏠 Tableau de bord
+      </a>
     </div>
+
+    <!-- Corrections détaillées (US25) -->
+    @if (afficherCorrections()) {
+      <section class="corrections">
+        <h3>Corrections détaillées</h3>
+        @for (q of c.correction; track q.questionId; let i = $index) {
+          <div class="correction-card" [class.correcte]="q.estCorrecte" [class.incorrecte]="!q.estCorrecte">
+            <div class="correction-header">
+              <span class="q-num">Q{{ i + 1 }}</span>
+              <span class="q-statut">{{ q.estCorrecte ? '✓ Correct' : '✗ Incorrect' }}</span>
+              <span class="q-points">{{ q.pointsObtenus }} / {{ q.points }} pt(s)</span>
+            </div>
+            <p class="q-enonce">{{ q.enonce }}</p>
+            <ul class="propositions-correction">
+              @for (prop of q.propositions; track prop._id) {
+                <li [class.bonne]="prop.estCorrecte"
+                    [class.choisie]="prop._id === q.propositionChoisieId"
+                    [class.mauvaise-choisie]="prop._id === q.propositionChoisieId && !prop.estCorrecte">
+                  <span class="icone">
+                    @if (prop.estCorrecte) { ✓ }
+                    @else if (prop._id === q.propositionChoisieId) { ✗ }
+                    @else { · }
+                  </span>
+                  {{ prop.texte }}
+                </li>
+              }
+            </ul>
+            @if (q.explication) {
+              <div class="explication">
+                <span class="eyebrow">Explication</span>
+                <p>{{ q.explication }}</p>
+              </div>
+            }
+          </div>
+        }
+      </section>
+    }
   </div>
 }
