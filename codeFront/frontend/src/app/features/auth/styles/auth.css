@@ -4,7 +4,8 @@ app-connexion,
 app-inscription,
 app-espace-apprenant,
 app-espace-agent,
-app-devenir-formateur {
+app-devenir-formateur,
+app-profil {
   display: block;
   padding: 48px 20px;
 

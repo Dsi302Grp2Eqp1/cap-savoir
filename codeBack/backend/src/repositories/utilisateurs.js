@@ -1,4 +1,4 @@
-// Accès à la collection Utilisateur (P1 : US01, US02, US03, US38).
+// Accès à la collection Utilisateur (P1 : US01, US02, US03, US04, US38).
 // Les services n'appellent jamais le modèle directement : toutes les requêtes sont ici.
 const { Utilisateur } = require('../models');
 
@@ -18,6 +18,28 @@ function trouverPourSession(id) {
   return Utilisateur.findById(id).select(CHAMPS_SESSION);
 }
 
+function trouverParIdAvecMotDePasse(id) {
+  return Utilisateur.findById(id).select('+motDePasse');
+}
+
+// US04 : renvoie le profil à jour (null si le compte n'existe plus).
+function modifierProfil(id, champs) {
+  return Utilisateur.findByIdAndUpdate(
+    id,
+    { $set: champs },
+    { returnDocument: 'after', runValidators: true },
+  ).select(CHAMPS_SESSION);
+}
+
+// US04 : la version du jeton change aussi, ce qui ferme les autres sessions.
+function changerMotDePasse(id, hachage) {
+  return Utilisateur.findByIdAndUpdate(
+    id,
+    { $set: { motDePasse: hachage }, $inc: { versionJeton: 1 } },
+    { returnDocument: 'after' },
+  ).select(CHAMPS_SESSION);
+}
+
 function incrementerVersionJeton(id) {
   return Utilisateur.updateOne({ _id: id }, { $inc: { versionJeton: 1 } });
 }
@@ -34,6 +56,9 @@ module.exports = {
   creer,
   trouverParEmailAvecMotDePasse,
   trouverPourSession,
+  trouverParIdAvecMotDePasse,
+  modifierProfil,
+  changerMotDePasse,
   incrementerVersionJeton,
   devenirFormateur,
 };

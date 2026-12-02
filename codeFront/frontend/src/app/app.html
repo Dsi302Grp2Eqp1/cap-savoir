@@ -18,12 +18,13 @@
       <a routerLink="/formateur/catalogue" routerLinkActive="actif">Mes formations</a>
     }
     @if (auth.utilisateur(); as utilisateur) {
-      <span class="utilisateur">
+      <!-- US04 : le nom ouvre la page profil. -->
+      <a class="utilisateur" routerLink="/profil" routerLinkActive="actif">
         {{ utilisateur.prenom }} {{ utilisateur.nom }}
         @if (auth.espaces().length === 1) {
           <small>· {{ auth.espaces()[0].libelle }}</small>
         }
-      </span>
+      </a>
       <button type="button" class="lien-bouton" (click)="deconnecter()">Se déconnecter</button>
     } @else {
       <a routerLink="/connexion" routerLinkActive="actif">Se connecter</a>
