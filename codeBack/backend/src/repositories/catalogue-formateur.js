@@ -1,4 +1,5 @@
 const { Formation, Demande } = require('../models');
+const formations = require('./formations');
 
 function filtreFormateur(formateurId, statut) {
   const filtre = { 'formateur._id': formateurId };
@@ -32,8 +33,8 @@ function trouverModificationEnAttente(formationId) {
 }
 
 function enregistrer(formation) {
-  // save() conserve le contrôle de concurrence __v du modèle existant.
-  return formation.save();
+  // Même sauvegarde que les autres écrans formateur (contrôle de concurrence __v).
+  return formations.enregistrer(formation);
 }
 
 module.exports = { lister, compter, trouverFormation, trouverModificationEnAttente, enregistrer };

@@ -50,5 +50,26 @@ app.use('/verifier', require('./routes/verification')); // US32 page publique
 app.use('/api', require('./routes/quiz'));
 
 app.use((req, res) => res.status(404).json({ erreur: 'Route introuvable.' }));
-app.use(require('./middlewares/erreurs'));
+
+
+app.use((err, req, res, next) => {
+  if (res.headersSent) return next(err);
+  let statut = err.statut || 500;
+  let message = err.message;
+  if (err.type === 'entity.parse.failed' || err.name === 'ValidationError' || err.name === 'CastError') {
+    statut = 400;
+    message = 'Données invalides.';
+  }
+  if (err.type === 'entity.too.large') {
+    statut = 413;
+    message = 'Requête trop volumineuse.';
+  }
+  if (statut === 500) {
+    console.error(err);
+    message = 'Erreur interne du serveur.';
+  }
+  const reponse = { erreur: message };
+  if (Array.isArray(err.manques)) reponse.manques = err.manques; // soumission : éléments manquants
+  res.status(statut).json(reponse);
+});
 module.exports = app;

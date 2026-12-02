@@ -23,9 +23,6 @@ const demandeSchema = new Schema({
   contenuPropose: { type: Schema.Types.Mixed } // version modifiée de la formation (MODIFICATION)
 }, options('Demande'));
 
-// US05 : une seule demande formateur EN_ATTENTE par utilisateur.
-// Cosmos DB ne gère pas les index uniques partiels : la règle est vérifiée par
-// le backend avant l'insertion, cet index rend la vérification rapide.
 demandeSchema.index({ 'demandeur._id': 1, type: 1, statut: 1 });
 demandeSchema.index({ type: 1, statut: 1, dateSoumission: -1 }); // US06, US39
 demandeSchema.index({ agentId: 1, dateDecision: -1 });           // US36 historique

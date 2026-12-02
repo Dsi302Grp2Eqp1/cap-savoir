@@ -33,7 +33,7 @@
   <div class="grille">
     @for (f of formations(); track f._id) {
       <div class="carte">
-        <img [src]="urlImage(f)" [alt]="f.titre" />
+        <img [src]="urlImage(f)" [alt]="f.titre" (error)="imageIndisponible($event)" />
         <div class="contenu">
           <h3>{{ f.titre }}</h3>
           <p class="formateur">{{ f.formateur?.prenom }} {{ f.formateur?.nom }}</p>

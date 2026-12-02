@@ -1,4 +1,7 @@
+const mongoose = require('mongoose');
 const { Formation } = require('../models');
+const fichiers = require('./fichiers');
+const ErreurApi = require('../utils/erreur-api');
 
 const LIMITE_MAX = 50;
 
@@ -54,4 +57,18 @@ async function listerCategories() {
   return Formation.distinct('categories', { statut: 'PUBLIEE' });
 }
 
-module.exports = { rechercher, listerCategories };
+// Image de couverture d'une formation publiée : seule donnée de fichier rendue publique.
+async function image(formationId) {
+  if (!mongoose.isValidObjectId(formationId)) {
+    throw new ErreurApi(404, 'Image introuvable.');
+  }
+  const formation = await Formation.findOne({ _id: formationId, statut: 'PUBLIEE' })
+    .select('image formateur')
+    .lean();
+  if (!formation?.image?.url) {
+    throw new ErreurApi(404, 'Image introuvable.');
+  }
+  return fichiers.retrouver(formation.formateur._id, formation.image.url, 'IMAGE');
+}
+
+module.exports = { rechercher, listerCategories, image };

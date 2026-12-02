@@ -1,10 +1,3 @@
-// US02 / US03 : authentification par jeton et contrôle des rôles côté serveur.
-//
-// Utilisation dans une route :
-//   const { authentifier, exigerRole } = require('../middlewares/authentification');
-//   router.use(authentifier, exigerRole('FORMATEUR'));
-//
-// Après authentifier, req.utilisateur contient { _id, nom, prenom, email, roles, dateCreation }.
 const utilisateurs = require('../repositories/utilisateurs');
 const ErreurApi = require('../utils/erreur-api');
 const jeton = require('../utils/jeton');
@@ -16,8 +9,7 @@ function lireJeton(req) {
   return schema === 'Bearer' && valeur ? valeur : null;
 }
 
-// Partagé par l'API (en-tête Authorization) et le back-office (cookie).
-// Relu à chaque requête : rôles à jour et déconnexion effective immédiatement.
+
 async function utilisateurDepuisJeton(brut) {
   if (!brut) throw new ErreurApi(401, 'Connexion requise.');
   const contenu = jeton.verifier(brut);
@@ -37,7 +29,6 @@ async function authentifier(req, res, next) {
   }
 }
 
-// À placer après authentifier. Autorise si l'utilisateur possède au moins un des rôles.
 function exigerRole(...roles) {
   const inconnus = roles.filter((role) => !ROLES.includes(role));
   if (!roles.length || inconnus.length) {

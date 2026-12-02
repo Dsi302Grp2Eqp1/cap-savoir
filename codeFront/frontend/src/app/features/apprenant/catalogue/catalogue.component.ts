@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { CatalogueService } from './catalogue.service';
 import { InscriptionService } from './inscription.service';
 import { AuthService } from '../../../core/auth/auth.service';
+import { environment } from '../../../../environments/environment';
 
 export const IMAGE_PAR_DEFAUT =
   'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="400" height="260"><rect width="100%" height="100%" fill="%23ede9fe"/></svg>';
@@ -74,12 +75,16 @@ export class CatalogueComponent implements OnInit {
     this.rechercher();
   }
 
+  // L'image de couverture d'une formation publiée est servie par le catalogue.
   urlImage(formation: any) {
-    const url = formation.image?.url;
-    if (url && url.startsWith('http')) {
-      return url;
+    if (formation.image?.url) {
+      return `${environment.apiUrl}/api/catalogue/${formation._id}/image`;
     }
     return IMAGE_PAR_DEFAUT;
+  }
+
+  imageIndisponible(evenement: Event) {
+    (evenement.target as HTMLImageElement).src = IMAGE_PAR_DEFAUT;
   }
 
   pagePrecedente() {
