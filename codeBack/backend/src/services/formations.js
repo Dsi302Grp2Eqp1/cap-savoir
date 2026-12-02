@@ -1,5 +1,5 @@
 const { isObjectIdOrHexString } = require('mongoose');
-const { Formation } = require('../models');
+const repository = require('../repositories/formations');
 const fichiers = require('./fichiers');
 const ErreurApi = require('../utils/erreur-api');
 
@@ -41,18 +41,12 @@ function verifierIdentifiant(id) {
 
 // Lecture : on cherche toujours une formation du formateur courant.
 async function lister(utilisateur) {
-  return Formation.find({ 'formateur._id': utilisateur._id })
-    .select('-chapitres')
-    .sort({ _id: -1 })
-    .limit(100);
+  return repository.lister(utilisateur._id);
 }
 
 async function obtenir(utilisateur, formationId) {
   verifierIdentifiant(formationId);
-  const formation = await Formation.findOne({
-    _id: formationId,
-    'formateur._id': utilisateur._id,
-  });
+  const formation = await repository.trouver(utilisateur._id, formationId);
   if (!formation) {
     throw new ErreurApi(404, 'Formation introuvable.');
   }
@@ -80,7 +74,7 @@ async function creer(utilisateur, donnees) {
 
   const fichierImage = await fichiers.retrouver(utilisateur._id, donnees.image?.url, 'IMAGE');
 
-  return Formation.create({
+  return repository.creer({
     titre,
     description,
     categories,
@@ -144,7 +138,7 @@ async function ajouterChapitre(utilisateur, formationId, donnees) {
     description: validerDescriptionChapitre(donnees.description),
     ordre: formation.chapitres.length + 1,
   });
-  return formation.save();
+  return repository.enregistrer(formation);
 }
 
 async function modifierChapitre(utilisateur, formationId, chapitreId, donnees) {
@@ -153,7 +147,7 @@ async function modifierChapitre(utilisateur, formationId, chapitreId, donnees) {
 
   chapitre.titre = validerTexte(donnees.titre, 'Titre', 200);
   chapitre.description = validerDescriptionChapitre(donnees.description);
-  return formation.save();
+  return repository.enregistrer(formation);
 }
 
 async function supprimerChapitre(utilisateur, formationId, chapitreId) {
@@ -165,13 +159,13 @@ async function supprimerChapitre(utilisateur, formationId, chapitreId) {
   formation.chapitres.forEach((element, index) => {
     element.ordre = index + 1;
   });
-  return formation.save();
+  return repository.enregistrer(formation);
 }
 
 async function ordonnerChapitres(utilisateur, formationId, identifiants) {
   const formation = await obtenirBrouillon(utilisateur, formationId);
   formation.chapitres = reordonner(formation.chapitres, identifiants);
-  return formation.save();
+  return repository.enregistrer(formation);
 }
 
 // US10 : chaque ressource appartient à un chapitre de la formation.
@@ -194,7 +188,7 @@ async function ajouterRessource(utilisateur, formationId, chapitreId, donnees) {
     contenu: fichier.metadata,
     ordre: chapitre.ressources.length + 1,
   });
-  return formation.save();
+  return repository.enregistrer(formation);
 }
 
 async function modifierRessource(utilisateur, formationId, chapitreId, ressourceId, donnees) {
@@ -203,7 +197,7 @@ async function modifierRessource(utilisateur, formationId, chapitreId, ressource
   const ressource = trouverSousDocument(chapitre.ressources, ressourceId, 'Ressource');
 
   ressource.titre = validerTexte(donnees.titre, 'Titre', 200);
-  return formation.save();
+  return repository.enregistrer(formation);
 }
 
 async function supprimerRessource(utilisateur, formationId, chapitreId, ressourceId) {
@@ -215,7 +209,7 @@ async function supprimerRessource(utilisateur, formationId, chapitreId, ressourc
   chapitre.ressources.forEach((element, index) => {
     element.ordre = index + 1;
   });
-  return formation.save();
+  return repository.enregistrer(formation);
 }
 
 async function ordonnerRessources(utilisateur, formationId, chapitreId, identifiants) {
@@ -223,7 +217,7 @@ async function ordonnerRessources(utilisateur, formationId, chapitreId, identifi
   const chapitre = trouverSousDocument(formation.chapitres, chapitreId, 'Chapitre');
 
   chapitre.ressources = reordonner(chapitre.ressources, identifiants);
-  return formation.save();
+  return repository.enregistrer(formation);
 }
 
 module.exports = {
