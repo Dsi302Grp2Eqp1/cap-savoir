@@ -7,6 +7,7 @@ const path = require('node:path');
 const { Types } = require('mongoose');
 const { Formation, Inscription, Utilisateur, Quiz } = require('../src/models');
 const fichiers = require('../src/services/fichiers');
+const certificats = require('../src/repositories/certificats');
 const { signer } = require('../src/utils/jeton');
 const app = require('../src/app');
 
@@ -21,6 +22,7 @@ test('US21 : accès payé, lecture des fichiers et progression des chapitres', a
   const formateur = { ...apprenant, _id: new Types.ObjectId(), roles: ['FORMATEUR'] };
   const personnes = [apprenant, autre, formateur];
   t.mock.method(Utilisateur, 'findById', id => ({ select: async () => personnes.find(p => String(p._id) === String(id)) }));
+  t.mock.method(certificats, 'trouverFormationIdParChapitre', async () => null); 
   const contenuTexte = Buffer.from('Bienvenue dans ce chapitre.\nBon apprentissage !');
   const fichier = await fichiers.enregistrer(formateur._id, 'TEXTE', { originalname: 'cours.txt', size: contenuTexte.length, buffer: contenuTexte });
   const formation = new Formation({
@@ -52,7 +54,7 @@ test('US21 : accès payé, lecture des fichiers et progression des chapitres', a
     const progression = stock.chapitresConsultes.find(c => String(c.chapitreId) === String(chapitreId));
     if (modification.$push && !progression) stock.chapitresConsultes.push({ ...modification.$push.chapitresConsultes });
     if (modification.$set && progression && progression.dateTerminaison === null) {
-      progression.dateTerminaison = modification.$set['chapitresConsultes.$.dateTerminaison'];
+      progression.dateTerminaison = modification.$set['chapitresConsultes.$[c].dateTerminaison'];
     }
     return { matchedCount: 1 };
   });
@@ -60,7 +62,7 @@ test('US21 : accès payé, lecture des fichiers et progression des chapitres', a
     if (!trouver(filtre)) return null;
     const progression = stock.chapitresConsultes.find(c => String(c.chapitreId) === String(filtre['chapitresConsultes.chapitreId']));
     if (!progression) return null;
-    const date = modification.$max['chapitresConsultes.$.dateDerniereConsultation'];
+    const date = modification.$max['chapitresConsultes.$[c].dateDerniereConsultation'];
     if (date > progression.dateDerniereConsultation) progression.dateDerniereConsultation = date;
     return stock;
   } }));

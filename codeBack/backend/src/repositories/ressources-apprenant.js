@@ -39,22 +39,26 @@ function ajouterSuiviSiAbsent(inscription, chapitreId, date) {
 
 function marquerTermineSiNecessaire(inscription, chapitreId, date) {
   const filtre = filtreInscription(inscription);
-  // $elemMatch cherche la même entrée ; $ désigne le chapitre trouvé.
-  // La première date de terminaison est conservée lors des appels suivants.
+  // Le filtre contient deux tableaux (paiements, chapitresConsultes) : un « $ » simple
+  // viserait la position du paiement et non celle du chapitre. arrayFilters désigne
+  // l'élément par son chapitreId. La première date de terminaison est conservée.
   filtre.chapitresConsultes = { $elemMatch: { chapitreId, dateTerminaison: null } };
-  return Inscription.updateOne(filtre, {
-    $set: { 'chapitresConsultes.$.dateTerminaison': date },
-  });
+  return Inscription.updateOne(
+    filtre,
+    { $set: { 'chapitresConsultes.$[c].dateTerminaison': date } },
+    { arrayFilters: [{ 'c.chapitreId': chapitreId, 'c.dateTerminaison': null }] },
+  );
 }
 
 function actualiserConsultation(inscription, chapitreId, date) {
   const filtre = filtreInscription(inscription);
   filtre['chapitresConsultes.chapitreId'] = chapitreId;
   // $max garde la date la plus récente, même si deux requêtes se croisent.
+  // arrayFilters (et non « $ ») : même raison que marquerTermineSiNecessaire.
   return Inscription.findOneAndUpdate(
     filtre,
-    { $max: { 'chapitresConsultes.$.dateDerniereConsultation': date } },
-    { new: true },
+    { $max: { 'chapitresConsultes.$[c].dateDerniereConsultation': date } },
+    { new: true, arrayFilters: [{ 'c.chapitreId': chapitreId }] },
   ).lean();
 }
 
