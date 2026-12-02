@@ -2,6 +2,7 @@
 const auth = require('../services/auth');
 const demandes = require('../services/demandes-formateur');
 const { ouvrirSession, fermerSession } = require('../middlewares/back-office');
+const { utilisateurDepuisJeton } = require('../middlewares/authentification');
 
 function pageConnexion(req, res) {
   res.render('back-office/connexion', { erreur: null, email: '' });
@@ -24,6 +25,20 @@ async function connecter(req, res) {
     if (err.statut !== 401) throw err;
     res.status(401).render('back-office/connexion', { erreur: err.message, email });
   }
+}
+
+// L'agent déjà connecté dans Angular arrive ici sans se reconnecter :
+// Angular envoie son jeton dans un formulaire POST (jamais dans l'URL).
+async function connecterAvecJeton(req, res) {
+  let utilisateur = null;
+  try {
+    utilisateur = await utilisateurDepuisJeton(req.body?.jeton);
+  } catch (err) {
+    if (err.statut !== 401) throw err;
+  }
+  if (!utilisateur?.roles.includes('AGENT')) return res.redirect('/backoffice/connexion');
+  ouvrirSession(req, res, req.body.jeton);
+  res.redirect('/backoffice/demandes');
 }
 
 async function deconnecter(req, res) {
@@ -84,6 +99,7 @@ function refuser(req, res) {
 module.exports = {
   pageConnexion,
   connecter,
+  connecterAvecJeton,
   deconnecter,
   listerDemandes,
   detailDemande,

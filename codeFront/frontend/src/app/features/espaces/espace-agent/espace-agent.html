@@ -1,8 +1,9 @@
 <section class="espace">
   <span class="eyebrow">ESPACE AGENT</span>
   <h2>Bonjour {{ utilisateur()?.prenom }}</h2>
-  <p class="muted">
-    Les demandes formateur et la validation des formations se traitent dans le back-office.
-  </p>
-  <a class="lien-action" [href]="backOffice">Ouvrir le back-office →</a>
+  <p class="muted">Ouverture du back-office…</p>
+  <form #formulaire method="post" [action]="backOffice">
+    <input type="hidden" name="jeton" [value]="jeton" />
+    <button class="bouton" type="submit">Ouvrir le back-office →</button>
+  </form>
 </section>
