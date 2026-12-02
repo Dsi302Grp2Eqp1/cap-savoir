@@ -20,6 +20,7 @@ app.use(cors({
 app.post('/api/paiements/webhook', express.raw({ type: 'application/json' }),
   require('./controllers/paiements').webhook);
 app.use(express.json());
+app.use(require('./middlewares/certificats-auto')); // US30 : délivrance automatique
 
 app.get('/health', (req, res) => res.sendStatus(200));
 
@@ -44,6 +45,8 @@ app.use('/api/catalogue-formateur', require('./routes/catalogue-formateur')); //
 app.use('/api/fichiers', require('./routes/fichiers'));
 app.use('/api/paiements', require('./routes/paiements'));
 app.use('/api/contenu', require('./routes/contenu'));
+app.use('/api/certificats', require('./routes/certificats')); // US30, US31, US32
+app.use('/verifier', require('./routes/verification')); // US32 page publique
 app.use('/api', require('./routes/quiz'));
 
 app.use((req, res) => res.status(404).json({ erreur: 'Route introuvable.' }));
